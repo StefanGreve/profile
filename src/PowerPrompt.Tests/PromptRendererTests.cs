@@ -11,7 +11,7 @@ public class PromptRendererTests
 {
     private static readonly string Directory = Path.Combine(Path.GetTempPath(), "profile");
 
-    private static readonly PromptContext User = new PromptContext("user", "host", IsPrivileged: false);
+    private static readonly PromptContext User = new PromptContext("user", "host", IsPrivileged: false, UseColors: true);
 
     #region Render Tests
 
@@ -50,6 +50,23 @@ public class PromptRendererTests
 
         // Assert
         await Assert.That(prompt).IsEqualTo("[\e[96muser\e[37m@host \e[32mprofile\e[37m]" + Environment.NewLine + "> ");
+    }
+
+    /// <summary>
+    ///     Verifies that a context without colors renders the same text without any color sequence.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_WithoutColors_LeavesTheSequencesOut()
+    {
+        // Arrange
+        var options = new PromptOptions(Directory, Nested: 0, DurationMs: 1234);
+        PromptContext context = User with { UseColors = false };
+
+        // Act
+        string prompt = PromptRenderer.Render(options, context);
+
+        // Assert
+        await Assert.That(prompt).IsEqualTo("[user@host profile] (00:00:01:234)" + Environment.NewLine + "> ");
     }
 
     /// <summary>

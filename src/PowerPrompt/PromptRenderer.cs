@@ -25,18 +25,26 @@ internal static class PromptRenderer
     internal static string Render(PromptOptions options, PromptContext context)
     {
         var prompt = new StringBuilder(160);
+        bool colors = context.UseColors;
 
+        // [username@host]
         prompt.Append('[')
-            .Append(AnsiCodes.BrightCyan).Append(context.UserName)
-            .Append(AnsiCodes.White).Append('@').Append(context.MachineName).Append(' ')
-            .Append(AnsiCodes.Green).Append(new DirectoryInfo(options.Path).Name)
-            .Append(AnsiCodes.White).Append(']');
+            .Append(Paint(AnsiCodes.BrightCyan, colors))
+            .Append(context.UserName)
+            .Append(Paint(AnsiCodes.White, colors))
+            .Append('@')
+            .Append(context.MachineName)
+            .Append(' ')
+            .Append(Paint(AnsiCodes.Green, colors))
+            .Append(new DirectoryInfo(options.Path).Name)
+            .Append(Paint(AnsiCodes.White, colors))
+            .Append(']');
 
         if (options.DurationMs is long durationMs)
         {
             prompt.Append(' ')
-                .Append(AnsiCodes.Yellow).Append('(').Append(FormatDuration(durationMs)).Append(')')
-                .Append(AnsiCodes.White);
+                .Append(Paint(AnsiCodes.Yellow, colors)).Append('(').Append(FormatDuration(durationMs)).Append(')')
+                .Append(Paint(AnsiCodes.White, colors));
         }
 
         prompt.Append(Environment.NewLine)
@@ -64,4 +72,7 @@ internal static class PromptRenderer
             CultureInfo.InvariantCulture,
             $"{duration.Hours:D2}:{duration.Minutes:D2}:{duration.Seconds:D2}:{duration.Milliseconds:D3}");
     }
+
+    private static string Paint(string code, bool useColors) =>
+        useColors ? code : string.Empty;
 }

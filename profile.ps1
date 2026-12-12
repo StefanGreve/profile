@@ -305,8 +305,7 @@ if ($PowerPromptPath) {
         $WindowTitle = $PWD.Path.Replace($HOME, "~", [StringComparison]::OrdinalIgnoreCase)
 
         if ($IsWindows) {
-            $WindowTitle = $WindowTitle.Replace(
-                [Environment]::SystemDirectory, "#", [StringComparison]::OrdinalIgnoreCase)
+            $WindowTitle = $WindowTitle.Replace([Environment]::SystemDirectory, "#", [StringComparison]::OrdinalIgnoreCase)
         }
 
         $Host.UI.RawUI.WindowTitle = $WindowTitle
