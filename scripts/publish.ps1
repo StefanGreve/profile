@@ -50,7 +50,7 @@ process {
 
     # 3 - Deploy
     if ($PSCmdlet.ShouldProcess($ManifestPath, "Publish `"${ModuleName}`" (Version ${Version}) to PSGallery")) {
-        Publish-Module -Name "./src/${ManifestPath}" `
+        Publish-Module -Name "./src/${ModuleName}/${ManifestPath}" `
             -NuGetApiKey $ApiKey `
             -RequiredVersion $Version
     }

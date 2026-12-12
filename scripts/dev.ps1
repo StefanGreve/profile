@@ -31,7 +31,7 @@ process {
         -Version $Version
 
     # 3 - Import the freshly built module
-    Import-Module -Name "./src/${ManifestPath}" -Force -ErrorAction Stop
+    Import-Module -Name "./src/${ModuleName}/${ManifestPath}" -Force -ErrorAction Stop
 }
 clean {
     Pop-Location

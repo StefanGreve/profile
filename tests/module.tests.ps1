@@ -15,7 +15,7 @@ if ($Build.IsPresent) {
     & $([Path]::Join($ProjectRoot, "scripts", "dev.ps1")) -Version $Version
 }
 
-Import-Module -Name $([Path]::Join($ProjectRoot, "src", "${ModuleName}.psd1")) `
+Import-Module -Name $([Path]::Join($ProjectRoot, "src", $ModuleName, "${ModuleName}.psd1")) `
     -ErrorAction Stop `
     -PassThru
 

@@ -30,7 +30,7 @@ param(
 
 begin {
     $ProjectRoot = Split-Path -Path $PSScriptRoot -Parent
-    Push-Location $([Path]::Join($ProjectRoot, "src"))
+    Push-Location $([Path]::Join($ProjectRoot, "src", $ModuleName))
 
     $Steps = 4
     $ManifestPath = "${ModuleName}.psd1"
