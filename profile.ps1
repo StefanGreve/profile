@@ -1,6 +1,7 @@
 #Requires -Version 7.4
 
 using namespace System
+using namespace System.Diagnostics
 using namespace System.IO
 using namespace System.Management.Automation
 using namespace System.Text
@@ -276,137 +277,60 @@ if (($NativeCompletions -contains "winget") -and (Get-Command "winget" -ErrorAct
 
 #region Command Prompt
 
-function Get-ExecutionTime {
-    [OutputType([TimeSpan])]
+function Resolve-PowerPrompt {
+    [OutputType([string])]
+    [CmdletBinding()]
     param()
 
-    process {
-        $History = Get-History
-        $ExecTime = $History ? ($History[-1].EndExecutionTime - $History[-1].StartExecutionTime) : (New-TimeSpan)
-        Write-Output $ExecTime
+    $Command = Get-Command -Name "powerprompt" -CommandType Application -ErrorAction SilentlyContinue
+        | Select-Object -First 1
+
+    if (!$Command) { return $null }
+    if ([Path]::GetExtension($Command.Source) -ne ".cmd") { return $Command.Source }
+
+    $Match = [Regex]::Match([File]::ReadAllText($Command.Source), '"%~dp0(?<Path>[^"]+)"')
+
+    if (!$Match.Success) {
+        Write-Warning "Unrecognized shim `"$($Command.Source)`"; PowerPrompt runs through cmd.exe."
+        return $Command.Source
     }
+
+    return [Path]::GetFullPath([Path]::Join([Path]::GetDirectoryName($Command.Source), $Match.Groups["Path"].Value))
 }
 
-function prompt {
-    $ExecTime = Get-ExecutionTime
-    git rev-parse --is-inside-work-tree *> $null
+$PowerPromptPath = Resolve-PowerPrompt
 
-    $GitInfo = if ($LASTEXITCODE -eq 0) {
-        $CurrentBranch = git branch --show-current
-        $DefaultBranch = (git rev-parse --abbrev-ref origin/HEAD 2>$null) -replace "^origin/", [string]::Empty
+if ($PowerPromptPath) {
+    function prompt {
+        $WindowTitle = $PWD.Path.Replace($HOME, "~", [StringComparison]::OrdinalIgnoreCase)
 
-        # origin/HEAD is not populated in every clone; fall back to the conventional default branch
-        if (!$DefaultBranch) {
-            $DefaultBranch = @("main","master") | Where-Object {
-                git show-ref --quiet --verify "refs/heads/$_"; $LASTEXITCODE -eq 0
-            } | Select-Object -First 1
+        if ($IsWindows) {
+            $WindowTitle = $WindowTitle.Replace([Environment]::SystemDirectory, "#", [StringComparison]::OrdinalIgnoreCase)
         }
 
-        # Name of branch takes precedence over any Git tag if not positioned on the default branch
-        $Tag = if ($CurrentBranch -and $CurrentBranch -eq $DefaultBranch) { git tag --points-at HEAD }
-        $Head = $Tag ?? $CurrentBranch ?? (git rev-parse --short HEAD)
-        $DisplayUserName = $ProfileConfigFile.Prompt.EnableGitUserName -eq $true
+        $Host.UI.RawUI.WindowTitle = $WindowTitle
 
-        #                          U        @     H
-        [string]::Format(" {2}({0}{1}{2}{3}{4}{2}{5}){6}",
-            $PSStyle.Foreground.Cyan,                                      # 0
-            $DisplayUserName ? (git config user.name) : [string]::Empty,   # 1
-            $PSStyle.Foreground.Blue,                                      # 2
-            $PSStyle.Foreground.BrightBlue,                                # 3
-            $DisplayUserName ? "@" : [string]::Empty,                      # 4
-            $Head,                                                         # 5
-            $PSStyle.Foreground.White                                      # 6
-        )
-    }
+        $StartInfo = [ProcessStartInfo]::new($PowerPromptPath)
+        $StartInfo.ArgumentList.Add("--path")
+        $StartInfo.ArgumentList.Add($PWD.Path)
+        $StartInfo.ArgumentList.Add("--nested")
+        $StartInfo.ArgumentList.Add($NestedPromptLevel)
+        $StartInfo.RedirectStandardOutput = $true
+        $StartInfo.StandardOutputEncoding = [UTF8Encoding]::new($false)
 
-    $WindowTitle = $PWD.Path.Replace($HOME, "~", [StringComparison]::OrdinalIgnoreCase)
+        $Process = [Process]::Start($StartInfo)
 
-    if ($IsWindows) {
-        $WindowTitle = $WindowTitle.Replace([Environment]::SystemDirectory, "#", [StringComparison]::OrdinalIgnoreCase)
-    }
-
-    $Host.UI.RawUI.WindowTitle = $WindowTitle
-
-    $Battery = if ($ProfileConfigFile.Prompt.EnableBatteryStatus -eq $true) {
-        Get-Battery -ErrorAction SilentlyContinue
-    }
-
-    $PsPrompt = [StringBuilder]::new()
-    $null = & {
-        # [username@hostname pwd]
-        $PsPrompt.Append("[")
-        $PsPrompt.Append($PSStyle.Foreground.BrightCyan)
-        $PsPrompt.Append([Environment]::UserName)
-        $PsPrompt.Append($PSStyle.Foreground.White)
-        $PsPrompt.Append("@")
-        $PsPrompt.Append([Environment]::MachineName)
-        $PsPrompt.Append(" ")
-        $PsPrompt.Append($PSStyle.Foreground.Green)
-        $PsPrompt.Append([DirectoryInfo]::new($PWD.Path).BaseName)
-        $PsPrompt.Append($PSStyle.Foreground.White)
-        $PsPrompt.Append("]")
-        $PsPrompt.Append(" ")
-        # [ddd%]
-        if ($null -ne $Battery -and !$Battery.Status.StartsWith("Connected")) {
-            $PsPrompt.Append($PSStyle.Foreground.White)
-            $PsPrompt.Append("[")
-            $ChargeColor = switch ($Battery.ChargeRemaining) {
-                { $_ -ge 70 -and $_ -le 100 } {
-                    $PSStyle.Foreground.Green
-                }
-                { $_ -ge 30 -and $_ -le 69 } {
-                    $PSStyle.Foreground.Yellow
-                }
-                { $_ -ge 0 -and $_ -le 29 } {
-                    $PSStyle.Foreground.Red
-                }
-                default {
-                    $PSStyle.Foreground.White
-                }
-            }
-            $PsPrompt.Append($ChargeColor)
-            $PsPrompt.Append($Battery.ChargeRemaining)
-            $PsPrompt.Append("%")
-            $PsPrompt.Append($PSStyle.Foreground.White)
-            $PsPrompt.Append("]")
-            $PsPrompt.Append(" ")
+        try {
+            $Text = $Process.StandardOutput.ReadToEnd()
+            $Process.WaitForExit()
+        } finally {
+            $Process.Dispose()
         }
-        # (HH:mm:ss:ms)
-        $PsPrompt.Append($PSStyle.Foreground.Yellow)
-        $PsPrompt.Append("(")
-        $PsPrompt.Append($ExecTime.Hours.ToString("D2"))
-        $PsPrompt.Append(":")
-        $PsPrompt.Append($ExecTime.Minutes.ToString("D2"))
-        $PsPrompt.Append(":")
-        $PsPrompt.Append($ExecTime.Seconds.ToString("D2"))
-        $PsPrompt.Append(":")
-        $PsPrompt.Append($ExecTime.Milliseconds.ToString("D3"))
-        $PsPrompt.Append(")")
-        $PsPrompt.Append($PSStyle.Foreground.White)
-        # (HH:mm:ss)
-        if ($ProfileConfigFile.Prompt.EnableTimestamp -eq $true) {
-            $PsPrompt.Append(" ")
-            $PsPrompt.Append($PSStyle.Foreground.BrightBlack)
-            $PsPrompt.Append("(")
-            $PsPrompt.Append([DateTime]::Now.ToString("HH:mm:ss"))
-            $PsPrompt.Append(")")
-            $PsPrompt.Append($PSStyle.Foreground.White)
-        }
-        # (user@branch)
-        $PsPrompt.Append($GitInfo)
-        # (active)
-        if ($env:VIRTUAL_ENV) {
-            $PsPrompt.Append($PSStyle.Foreground.Magenta)
-            $PsPrompt.Append([Path]::GetFileName($env:VIRTUAL_ENV))
-            $PsPrompt.Append($PSStyle.Foreground.White)
-        }
-        # #/>
-        $PsPrompt.Append([Environment]::NewLine)
-        $PsPrompt.Append([string]::new($global:IsAdmin ? "#" : ">", $NestedPromptLevel + 1))
-        $PsPrompt.Append(" ")
-    }
 
-    return $PsPrompt.ToString()
+        return $Text ? $Text : "PS> "
+    }
+} else {
+    Write-Warning "PowerPrompt is not installed; run `"dotnet tool install --global PowerPrompt`" for the prompt."
 }
 
 #endregion

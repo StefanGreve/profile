@@ -6,12 +6,14 @@
 ![PowerShell Version](https://img.shields.io/badge/PowerShell_Version-7.4-blue)
 ![GitHub License](https://img.shields.io/github/license/stefangreve/profile)
 
-The project contains the source code of my PowerShell profile as well as the
-`PowerTools` module. You need version 7.4 or higher to use this project.
+The project contains the source code of my PowerShell profile, the `PowerTools`
+module, and `PowerPrompt`, the .NET tool that renders the profile's prompt. You
+need version 7.4 or higher to use this project.
 
-The profile and the module ship independently: `profile.ps1` is installed straight
-from this repository and picks up changes as soon as they land here, whereas
-`PowerTools` follows its own versioned release schedule on the PowerShell Gallery.
+The profile, the module and the tool ship independently: `profile.ps1` is installed
+straight from this repository and picks up changes as soon as they land here,
+whereas `PowerTools` and `PowerPrompt` follow their own versioned release schedules
+on the PowerShell Gallery and on NuGet.
 
 ## Setup
 
@@ -22,6 +24,18 @@ symlink it to your selected `$PROFILE`, and install the `PowerTools` module
 ```powershell
 irm "https://raw.githubusercontent.com/StefanGreve/profile/master/install.ps1" | iex
 ```
+
+> [!IMPORTANT]
+> `profile.ps1` requires [`PowerPrompt`](./src/PowerPrompt), a Native AOT .NET tool
+> that renders the command prompt. Installing it requires the .NET 10 SDK or later:
+>
+> ```pwsh
+> dotnet tool install --global PowerPrompt
+> ```
+>
+> Without it, the profile prints a warning on startup and PowerShell shows its
+> default prompt. `PowerPrompt` ships for Windows (x64), macOS (Apple silicon) and
+> Linux (x64).
 
 > [!TIP]
 > Set your `ExecutionPolicy` to `Unrestricted` in order to run the installer
@@ -149,3 +163,15 @@ before the test run.
 See also
 [`Types.ps1xml` and `Format.ps1xml` files](https://code.visualstudio.com/docs/languages/powershell#_typesps1xml-and-formatps1xml-files)
 for editing `ps1xml` files.
+
+Use the `install-powerprompt.ps1` script to build `PowerPrompt` from source and
+install it as a global .NET tool. It packs a `0.0.0-dev.<timestamp>` version into
+`artifacts/nupkg` and replaces the installed tool with it.
+
+```pwsh
+./scripts/install-powerprompt.ps1
+```
+
+To return to the latest release, run `dotnet tool update --global PowerPrompt`
+outside this repository: its `nuget.config` resolves `PowerPrompt` packages from
+`artifacts/nupkg` only.

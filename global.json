@@ -1,0 +1,8 @@
+{
+  "sdk": {
+    "allowPrerelease": false,
+    "errorMessage": "PowerPrompt requires the .NET SDK 10.0.405 or a later 10.0 SDK: https://dotnet.microsoft.com/download/dotnet/10.0",
+    "rollForward": "latestFeature",
+    "version": "10.0.405"
+  }
+}

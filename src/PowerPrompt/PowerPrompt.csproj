@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>powerprompt</AssemblyName>
+    <RootNamespace>PowerPrompt</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Native AOT">
+    <PublishAot>true</PublishAot>
+    <StripSymbols>true</StripSymbols>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <OptimizationPreference>Speed</OptimizationPreference>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Tool packaging">
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>powerprompt</ToolCommandName>
+    <PackageId>PowerPrompt</PackageId>
+    <ToolPackageRuntimeIdentifiers>win-x64;osx-arm64;linux-x64</ToolPackageRuntimeIdentifiers>
+    <RuntimeIdentifiers>$(ToolPackageRuntimeIdentifiers)</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
+
+  <!-- PackTool ships every file in the publish directory, so only a pack, never a plain publish, clears it. -->
+  <Target Name="CleanPublishDirectory" BeforeTargets="PrepareForPublish" Condition="'$(_IsPacking)' == 'true'">
+    <RemoveDir Directories="$(PublishDir)" />
+  </Target>
+
+</Project>
