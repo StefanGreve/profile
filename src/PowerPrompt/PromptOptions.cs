@@ -1,0 +1,73 @@
+using System;
+using System.CommandLine;
+using System.CommandLine.Parsing;
+using System.Globalization;
+
+namespace PowerPrompt;
+
+/// <summary>
+///     The values of the command line, after parsing.
+/// </summary>
+/// <param name="Path">
+///     The directory whose name the prompt shows.
+/// </param>
+/// <param name="Nested">
+///     The nested prompt level of the calling session.
+/// </param>
+/// <param name="DurationMs">
+///     The duration of the last command in milliseconds, or <see langword="null"/> to leave the segment out.
+/// </param>
+internal sealed record PromptOptions(string Path, int Nested, long? DurationMs)
+{
+    /// <summary>
+    ///     Creates the command line of the tool.
+    /// </summary>
+    /// <param name="action">
+    ///     Receives the parsed options and returns the exit code.
+    /// </param>
+    /// <returns>
+    ///     The root command, ready to parse the arguments.
+    /// </returns>
+    internal static RootCommand CreateCommand(Func<PromptOptions, int> action)
+    {
+        var path = new Option<string>("--path")
+        {
+            Description = "Directory whose name the prompt shows.",
+            DefaultValueFactory = static _ => Environment.CurrentDirectory,
+        };
+
+        var nested = new Option<int>("--nested")
+        {
+            Description = "Nested prompt level of the calling session.",
+        };
+
+        var durationMs = new Option<long?>("--duration-ms")
+        {
+            Description = "Duration of the last command in milliseconds. Without it, the prompt shows no duration.",
+        };
+
+        nested.Validators.Add(RejectNegative);
+        durationMs.Validators.Add(RejectNegative);
+
+        var command = new RootCommand("Renders the prompt of profile.ps1.") { path, nested, durationMs };
+
+        command.SetAction(parseResult => action(new PromptOptions(
+            parseResult.GetValue(path)!,
+            parseResult.GetValue(nested),
+            parseResult.GetValue(durationMs))));
+
+        return command;
+    }
+
+    // Validators run before conversion errors are recorded, and reading the value of an unconvertible token throws
+    // (dotnet/command-line-api#2645), so the token is parsed here and type errors are left to the parser.
+    private static void RejectNegative(OptionResult result)
+    {
+        if (result.Tokens is [{ Value: string token }]
+            && long.TryParse(token, NumberStyles.Integer, CultureInfo.CurrentCulture, out long value)
+            && value < 0)
+        {
+            result.AddError($"{result.Option.Name} must not be negative.");
+        }
+    }
+}

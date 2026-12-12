@@ -6,6 +6,13 @@
     <AssemblyName>powerprompt</AssemblyName>
     <RootNamespace>PowerPrompt</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzers">
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>all</AnalysisMode>
   </PropertyGroup>
 
   <PropertyGroup Label="Native AOT">
@@ -24,7 +31,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.CommandLine" Version="3.0.0" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerPrompt.Tests" />
   </ItemGroup>
 
   <!-- PackTool ships every file in the publish directory, so only a pack, never a plain publish, clears it. -->

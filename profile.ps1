@@ -305,16 +305,22 @@ if ($PowerPromptPath) {
         $WindowTitle = $PWD.Path.Replace($HOME, "~", [StringComparison]::OrdinalIgnoreCase)
 
         if ($IsWindows) {
-            $WindowTitle = $WindowTitle.Replace([Environment]::SystemDirectory, "#", [StringComparison]::OrdinalIgnoreCase)
+            $WindowTitle = $WindowTitle.Replace(
+                [Environment]::SystemDirectory, "#", [StringComparison]::OrdinalIgnoreCase)
         }
 
         $Host.UI.RawUI.WindowTitle = $WindowTitle
+
+        $LastCommand = Get-History -Count 1
+        $Duration = $LastCommand ? $LastCommand.EndExecutionTime - $LastCommand.StartExecutionTime : [TimeSpan]::Zero
 
         $StartInfo = [ProcessStartInfo]::new($PowerPromptPath)
         $StartInfo.ArgumentList.Add("--path")
         $StartInfo.ArgumentList.Add($PWD.Path)
         $StartInfo.ArgumentList.Add("--nested")
         $StartInfo.ArgumentList.Add($NestedPromptLevel)
+        $StartInfo.ArgumentList.Add("--duration-ms")
+        $StartInfo.ArgumentList.Add([long][Math]::Floor($Duration.TotalMilliseconds))
         $StartInfo.RedirectStandardOutput = $true
         $StartInfo.StandardOutputEncoding = [UTF8Encoding]::new($false)
 
