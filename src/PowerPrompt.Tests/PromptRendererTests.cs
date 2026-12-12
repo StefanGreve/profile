@@ -2,11 +2,14 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 
+using PowerPrompt.Git;
+
 namespace PowerPrompt.Tests;
 
 /// <summary>
 ///     Unit tests for the <see cref="PromptRenderer"/> class.
 /// </summary>
+[Category(Categories.Internal)]
 public class PromptRendererTests
 {
     private static readonly string Directory = Path.Combine(Path.GetTempPath(), "profile");
@@ -23,10 +26,10 @@ public class PromptRendererTests
     public async Task Render_Test_WithDuration_MatchesTheFormerPrompt()
     {
         // Arrange
-        var options = new PromptOptions(Directory, Nested: 0, DurationMs: 1234);
+        var options = new PromptOptions(Directory, Nested: 0, DurationMs: 1234, GitUser: false);
 
         // Act
-        string prompt = PromptRenderer.Render(options, User);
+        string prompt = PromptRenderer.Render(options, User, git: null);
 
         // Assert
         string expected = "[\e[96muser\e[37m@host \e[32mprofile\e[37m] \e[33m(00:00:01:234)\e[37m"
@@ -43,10 +46,10 @@ public class PromptRendererTests
     public async Task Render_Test_WithoutDuration_LeavesTheSegmentOut()
     {
         // Arrange
-        var options = new PromptOptions(Directory, Nested: 0, DurationMs: null);
+        var options = new PromptOptions(Directory, Nested: 0, DurationMs: null, GitUser: false);
 
         // Act
-        string prompt = PromptRenderer.Render(options, User);
+        string prompt = PromptRenderer.Render(options, User, git: null);
 
         // Assert
         await Assert.That(prompt).IsEqualTo("[\e[96muser\e[37m@host \e[32mprofile\e[37m]" + Environment.NewLine + "> ");
@@ -59,14 +62,14 @@ public class PromptRendererTests
     public async Task Render_Test_WithoutColors_LeavesTheSequencesOut()
     {
         // Arrange
-        var options = new PromptOptions(Directory, Nested: 0, DurationMs: 1234);
+        var options = new PromptOptions(Directory, Nested: 0, DurationMs: 1234, GitUser: true);
         PromptContext context = User with { UseColors = false };
 
         // Act
-        string prompt = PromptRenderer.Render(options, context);
+        string prompt = PromptRenderer.Render(options, context, new GitSegment("master", "StefanGreve"));
 
         // Assert
-        await Assert.That(prompt).IsEqualTo("[user@host profile] (00:00:01:234)" + Environment.NewLine + "> ");
+        await Assert.That(prompt).IsEqualTo("[user@host profile] (00:00:01:234) (StefanGreve@master)" + Environment.NewLine + "> ");
     }
 
     /// <summary>
@@ -81,17 +84,41 @@ public class PromptRendererTests
     public async Task Render_Test_Marker_FollowsNestingAndElevation(int nested, bool isPrivileged, string marker)
     {
         // Arrange
-        var options = new PromptOptions(Directory, nested, DurationMs: null);
+        var options = new PromptOptions(Directory, nested, DurationMs: null, GitUser: false);
         PromptContext context = User with { IsPrivileged = isPrivileged };
 
         // Act
-        string prompt = PromptRenderer.Render(options, context);
+        string prompt = PromptRenderer.Render(options, context, git: null);
 
         // Assert
         await Assert.That(prompt).EndsWith(Environment.NewLine + marker);
     }
 
     #endregion // Render Tests
+
+    #region Git Segment Tests
+
+    /// <summary>
+    ///     Verifies that the Git segment carries the colors of the <c>[string]::Format</c> call in <c>profile.ps1</c>,
+    ///     and that it keeps every color sequence when the user name is left out, as that call did.
+    /// </summary>
+    [Test]
+    [Arguments(true, "StefanGreve", " \e[34m(\e[36mStefanGreve\e[34m\e[94m@\e[34mmaster)\e[37m")]
+    [Arguments(true, null, " \e[34m(\e[36m\e[34m\e[94m@\e[34mmaster)\e[37m")]
+    [Arguments(false, "StefanGreve", " \e[34m(\e[36m\e[34m\e[94m\e[34mmaster)\e[37m")]
+    public async Task Render_Test_GitSegment_MatchesTheFormerPrompt(bool gitUser, string? userName, string segment)
+    {
+        // Arrange
+        var options = new PromptOptions(Directory, Nested: 0, DurationMs: null, gitUser);
+
+        // Act
+        string prompt = PromptRenderer.Render(options, User, new GitSegment("master", userName));
+
+        // Assert
+        await Assert.That(prompt).IsEqualTo("[\e[96muser\e[37m@host \e[32mprofile\e[37m]" + segment + Environment.NewLine + "> ");
+    }
+
+    #endregion // Git Segment Tests
 
     #region FormatDuration Tests
 

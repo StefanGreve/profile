@@ -8,13 +8,14 @@ namespace PowerPrompt.Tests;
 /// <summary>
 ///     Unit tests for the <see cref="PromptOptions"/> class.
 /// </summary>
+[Category(Categories.Internal)]
 public class PromptOptionsTests
 {
     #region Binding Tests
 
     /// <summary>
-    ///     Verifies that a command line without options binds the current directory, the top level and no
-    ///     duration.
+    ///     Verifies that a command line without options binds the current directory, the top level, no duration and
+    ///     no Git user name.
     /// </summary>
     [Test]
     public async Task CreateCommand_Test_NoOptions_BindsTheDefaults()
@@ -23,7 +24,7 @@ public class PromptOptionsTests
         PromptOptions? options = Bind([]);
 
         // Assert
-        await Assert.That(options).IsEqualTo(new PromptOptions(Environment.CurrentDirectory, 0, null));
+        await Assert.That(options).IsEqualTo(new PromptOptions(Environment.CurrentDirectory, 0, null, GitUser: false));
     }
 
     /// <summary>
@@ -33,10 +34,10 @@ public class PromptOptionsTests
     public async Task CreateCommand_Test_AllOptions_BindTheirValues()
     {
         // Act
-        PromptOptions? options = Bind(["--path", "repos", "--nested", "2", "--duration-ms", "1234"]);
+        PromptOptions? options = Bind(["--path", "repos", "--nested", "2", "--duration-ms", "1234", "--git-user"]);
 
         // Assert
-        await Assert.That(options).IsEqualTo(new PromptOptions("repos", 2, 1234));
+        await Assert.That(options).IsEqualTo(new PromptOptions("repos", 2, 1234, GitUser: true));
     }
 
     #endregion // Binding Tests

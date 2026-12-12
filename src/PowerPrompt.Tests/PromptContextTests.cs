@@ -5,6 +5,7 @@ namespace PowerPrompt.Tests;
 /// <summary>
 ///     Unit tests for the <see cref="PromptContext"/> class.
 /// </summary>
+[Category(Categories.Internal)]
 public class PromptContextTests
 {
     #region SupportsColors Tests

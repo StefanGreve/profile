@@ -17,7 +17,10 @@ namespace PowerPrompt;
 /// <param name="DurationMs">
 ///     The duration of the last command in milliseconds, or <see langword="null"/> to leave the segment out.
 /// </param>
-internal sealed record PromptOptions(string Path, int Nested, long? DurationMs)
+/// <param name="GitUser">
+///     Whether the Git segment shows <c>user.name</c> and <c>@</c> before the head.
+/// </param>
+internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, bool GitUser)
 {
     /// <summary>
     ///     Creates the command line of the tool.
@@ -46,15 +49,21 @@ internal sealed record PromptOptions(string Path, int Nested, long? DurationMs)
             Description = "Duration of the last command in milliseconds. Without it, the prompt shows no duration.",
         };
 
+        var gitUser = new Option<bool>("--git-user")
+        {
+            Description = "Show the Git user name before the head of the repository.",
+        };
+
         nested.Validators.Add(RejectNegative);
         durationMs.Validators.Add(RejectNegative);
 
-        var command = new RootCommand("Renders the prompt of profile.ps1.") { path, nested, durationMs };
+        var command = new RootCommand("Renders the prompt of profile.ps1.") { path, nested, durationMs, gitUser };
 
         command.SetAction(parseResult => action(new PromptOptions(
             parseResult.GetValue(path)!,
             parseResult.GetValue(nested),
-            parseResult.GetValue(durationMs))));
+            parseResult.GetValue(durationMs),
+            parseResult.GetValue(gitUser))));
 
         return command;
     }

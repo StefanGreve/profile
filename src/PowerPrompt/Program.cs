@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Text;
 
+using PowerPrompt.Git;
+
 namespace PowerPrompt;
 
 /// <summary>
@@ -23,7 +25,8 @@ internal static class Program
         return PromptOptions
             .CreateCommand(static options =>
             {
-                Write(PromptRenderer.Render(options, PromptContext.Current));
+                var git = GitSegment.Read(options.Path, options.GitUser);
+                Write(PromptRenderer.Render(options, PromptContext.Current, git));
                 return 0;
             })
             .Parse(args)

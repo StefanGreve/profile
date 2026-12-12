@@ -3,6 +3,8 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
+using PowerPrompt.Git;
+
 namespace PowerPrompt;
 
 /// <summary>
@@ -19,10 +21,13 @@ internal static class PromptRenderer
     /// <param name="context">
     ///     The user, host and elevation of the calling process.
     /// </param>
+    /// <param name="git">
+    ///     The state of the repository that contains the directory, or <see langword="null"/> outside a repository.
+    /// </param>
     /// <returns>
     ///     The prompt, with its color sequences and the line break before the marker.
     /// </returns>
-    internal static string Render(PromptOptions options, PromptContext context)
+    internal static string Render(PromptOptions options, PromptContext context, GitSegment? git)
     {
         var prompt = new StringBuilder(160);
         bool colors = context.UseColors;
@@ -44,6 +49,22 @@ internal static class PromptRenderer
         {
             prompt.Append(' ')
                 .Append(Paint(AnsiCodes.Yellow, colors)).Append('(').Append(FormatDuration(durationMs)).Append(')')
+                .Append(Paint(AnsiCodes.White, colors));
+        }
+
+        if (git is not null)
+        {
+            prompt.Append(' ')
+                .Append(Paint(AnsiCodes.Blue, colors))
+                .Append('(')
+                .Append(Paint(AnsiCodes.Cyan, colors))
+                .Append(options.GitUser ? git.UserName : null)
+                .Append(Paint(AnsiCodes.Blue, colors))
+                .Append(Paint(AnsiCodes.BrightBlue, colors))
+                .Append(options.GitUser ? "@" : null)
+                .Append(Paint(AnsiCodes.Blue, colors))
+                .Append(git.Head)
+                .Append(')')
                 .Append(Paint(AnsiCodes.White, colors));
         }
 

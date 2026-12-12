@@ -320,6 +320,11 @@ if ($PowerPromptPath) {
         $StartInfo.ArgumentList.Add($NestedPromptLevel)
         $StartInfo.ArgumentList.Add("--duration-ms")
         $StartInfo.ArgumentList.Add([long][Math]::Floor($Duration.TotalMilliseconds))
+
+        if ($ProfileConfigFile.Prompt.EnableGitUserName -eq $true) {
+            $StartInfo.ArgumentList.Add("--git-user")
+        }
+
         $StartInfo.RedirectStandardOutput = $true
         $StartInfo.StandardOutputEncoding = [UTF8Encoding]::new($false)
 
