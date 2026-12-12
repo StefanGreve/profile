@@ -1,3 +1,4 @@
+using System.IO;
 using System.Threading.Tasks;
 
 namespace PowerPrompt.Tests;
@@ -31,4 +32,42 @@ public class PromptContextTests
     }
 
     #endregion // SupportsColors Tests
+
+    #region VirtualEnvironmentName Tests
+
+    /// <summary>
+    ///     Verifies that the name of a virtual environment is the last segment of its directory, with or without a
+    ///     trailing separator.
+    /// </summary>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task VirtualEnvironmentName_Test_Directory_ReturnsTheLastSegment(bool trailingSeparator)
+    {
+        // Arrange
+        string directory = Path.Join(Path.GetTempPath(), "project", "venv") + (trailingSeparator ? Path.DirectorySeparatorChar : string.Empty);
+
+        // Act
+        string? name = PromptContext.VirtualEnvironmentName(directory);
+
+        // Assert
+        await Assert.That(name).IsEqualTo("venv");
+    }
+
+    /// <summary>
+    ///     Verifies that an unset or empty <c>VIRTUAL_ENV</c> means that no virtual environment is active.
+    /// </summary>
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
+    public async Task VirtualEnvironmentName_Test_NoDirectory_ReturnsNull(string? directory)
+    {
+        // Act
+        string? name = PromptContext.VirtualEnvironmentName(directory);
+
+        // Assert
+        await Assert.That(name).IsNull();
+    }
+
+    #endregion // VirtualEnvironmentName Tests
 }

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 
 namespace PowerPrompt;
 
@@ -14,14 +15,54 @@ namespace PowerPrompt;
 internal sealed record PromptContext(string UserName, string MachineName, bool IsPrivileged, bool UseColors)
 {
     /// <summary>
-    ///     Gets the context of the current process.
+    ///     Gets the local time the prompt renders at.
     /// </summary>
-    internal static PromptContext Current =>
+    internal DateTimeOffset LocalTime { get; init; }
+
+    /// <summary>
+    ///     Gets the name of the active Python virtual environment, or <see langword="null"/> when none is active.
+    /// </summary>
+    internal string? VirtualEnvironment { get; init; }
+
+    /// <summary>
+    ///     Gets the battery charge in percent while the device runs on battery power, or <see langword="null"/>
+    ///     otherwise and when the prompt does not show it.
+    /// </summary>
+    internal int? BatteryPercent { get; init; }
+
+    /// <summary>
+    ///     Reads the context of the current process.
+    /// </summary>
+    /// <param name="withBattery">
+    ///     Whether to read the battery as well, which the prompt shows only on request.
+    /// </param>
+    /// <returns>
+    ///     The context.
+    /// </returns>
+    internal static PromptContext Read(bool withBattery) =>
         new PromptContext(
             Environment.UserName,
             Environment.MachineName,
             Environment.IsPrivilegedProcess,
-            SupportsColors(Environment.GetEnvironmentVariable("NO_COLOR"), Environment.GetEnvironmentVariable("TERM")));
+            SupportsColors(Environment.GetEnvironmentVariable("NO_COLOR"), Environment.GetEnvironmentVariable("TERM")))
+        {
+            LocalTime = TimeProvider.System.GetLocalNow(),
+            VirtualEnvironment = VirtualEnvironmentName(Environment.GetEnvironmentVariable("VIRTUAL_ENV")),
+            BatteryPercent = withBattery ? BatteryStatus.ReadDischargingPercent() : null,
+        };
+
+    /// <summary>
+    ///     Reads the name of a virtual environment from its directory, as <c>profile.ps1</c> did with
+    ///     <c>[Path]::GetFileName($env:VIRTUAL_ENV)</c>.
+    /// </summary>
+    /// <param name="directory">
+    ///     The value of <c>VIRTUAL_ENV</c>.
+    /// </param>
+    /// <returns>
+    ///     The last segment of the directory, or <see langword="null"/> when no virtual environment is active.
+    /// </returns>
+    internal static string? VirtualEnvironmentName(string? directory) =>
+        string.IsNullOrEmpty(directory) ? null : Path.GetFileName(Path.TrimEndingDirectorySeparator(directory));
 
     /// <summary>
     ///     Decides whether the prompt colors, from the environment the session passes on.

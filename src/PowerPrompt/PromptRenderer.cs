@@ -45,10 +45,32 @@ internal static class PromptRenderer
             .Append(Paint(AnsiCodes.White, colors))
             .Append(']');
 
+        if (context.BatteryPercent is int percent)
+        {
+            prompt.Append(' ')
+                .Append(Paint(AnsiCodes.White, colors))
+                .Append('[')
+                .Append(Paint(BatteryStatus.ChargeColor(percent), colors))
+                .Append(percent.ToString(CultureInfo.InvariantCulture))
+                .Append('%')
+                .Append(Paint(AnsiCodes.White, colors))
+                .Append(']');
+        }
+
         if (options.DurationMs is long durationMs)
         {
             prompt.Append(' ')
                 .Append(Paint(AnsiCodes.Yellow, colors)).Append('(').Append(FormatDuration(durationMs)).Append(')')
+                .Append(Paint(AnsiCodes.White, colors));
+        }
+
+        if (options.Timestamp)
+        {
+            prompt.Append(' ')
+                .Append(Paint(AnsiCodes.BrightBlack, colors))
+                .Append('(')
+                .Append(context.LocalTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture))
+                .Append(')')
                 .Append(Paint(AnsiCodes.White, colors));
         }
 
@@ -64,6 +86,16 @@ internal static class PromptRenderer
                 .Append(options.GitUser ? "@" : null)
                 .Append(Paint(AnsiCodes.Blue, colors))
                 .Append(git.Head)
+                .Append(')')
+                .Append(Paint(AnsiCodes.White, colors));
+        }
+
+        if (context.VirtualEnvironment is string environment)
+        {
+            prompt.Append(' ')
+                .Append(Paint(AnsiCodes.Magenta, colors))
+                .Append('(')
+                .Append(environment)
                 .Append(')')
                 .Append(Paint(AnsiCodes.White, colors));
         }

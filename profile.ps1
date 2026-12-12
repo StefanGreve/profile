@@ -325,6 +325,14 @@ if ($PowerPromptPath) {
             $StartInfo.ArgumentList.Add("--git-user")
         }
 
+        if ($ProfileConfigFile.Prompt.EnableTimestamp -eq $true) {
+            $StartInfo.ArgumentList.Add("--timestamp")
+        }
+
+        if ($ProfileConfigFile.Prompt.EnableBatteryStatus -eq $true) {
+            $StartInfo.ArgumentList.Add("--battery")
+        }
+
         $StartInfo.RedirectStandardOutput = $true
         $StartInfo.StandardOutputEncoding = [UTF8Encoding]::new($false)
 
