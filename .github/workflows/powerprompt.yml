@@ -1,0 +1,116 @@
+name: PowerPrompt
+
+on:
+  push:
+    branches: [ master, dev ]
+    paths: &paths
+      - "src/PowerPrompt*/**"
+      - "*.props"
+      - "*.targets"
+      - ".editorconfig"
+      - "global.json"
+      - "nuget.config"
+      - "PowerPrompt.slnx"
+      - ".github/workflows/powerprompt.yml"
+  pull_request:
+    branches: [ master, dev ]
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version Number (packs the RID packages when set)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: macos-latest
+            rid: osx-arm64
+
+    steps:
+      - name: Check out Repository
+        uses: actions/checkout@v7
+
+      - name: Set up the .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            src/PowerPrompt/packages.lock.json
+            src/PowerPrompt.Tests/packages.lock.json
+
+      - name: Restore Dependencies
+        run: dotnet restore PowerPrompt.slnx
+
+      - name: Verify Formatting
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        run: dotnet format PowerPrompt.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build PowerPrompt.slnx --configuration Release --no-restore
+
+      - name: Run Unit Tests
+        run: dotnet test --solution PowerPrompt.slnx --configuration Release --no-build
+
+      - name: Publish PowerPrompt
+        shell: pwsh
+        run: |
+          dotnet publish src/PowerPrompt `
+            --configuration Release `
+            --runtime ${{ matrix.rid }} `
+            --no-restore `
+            --output artifacts/publish
+
+      - name: Smoke Test
+        shell: pwsh
+        env:
+          NO_COLOR: "1"
+        run: |
+          $Output = @(& ./artifacts/publish/powerprompt --path $env:GITHUB_WORKSPACE --nested 0)
+
+          if ($LASTEXITCODE -ne 0 -or $Output[0] -notmatch '^\[.+@.+ .+\]') {
+              $Message = "Unexpected output (exit code $LASTEXITCODE): $($Output -join "`n")"
+              Write-Error -Message $Message -Category InvalidResult
+              exit 1
+          }
+
+          "Smoke: $($Output[0])"
+
+      - name: Pack the RID Package
+        if: ${{ inputs.version != '' }}
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          dotnet pack src/PowerPrompt `
+            --configuration Release `
+            --runtime ${{ matrix.rid }} `
+            --no-restore `
+            "-p:Version=$env:VERSION"
+
+      - name: Upload the RID Package
+        if: ${{ inputs.version != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkg-${{ matrix.rid }}
+          path: artifacts/nupkg/PowerPrompt.${{ matrix.rid }}.*.nupkg
+          if-no-files-found: error
