@@ -2,6 +2,23 @@
    "$schema": "https://alirezanet.github.io/Husky.Net/schema.json",
    "tasks": [
       {
+         "name": "test-module",
+         "group": "pre-commit",
+         "command": "pwsh",
+         "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "ByPass",
+            "-Command",
+            "./scripts/test.ps1 -Build; exit $LASTEXITCODE"
+         ],
+         "include": [
+            "src/PowerTools/**/*.ps1",
+            "tests/**/*.ps1"
+         ],
+         "filteringRule": "staged"
+      },
+      {
          "name": "unstage-manifest",
          "group": "pre-commit",
          "command": "git",
@@ -36,46 +53,8 @@
          ]
       },
       {
-         "name": "build-module",
-         "group": "pre-push",
-         "command": "pwsh",
-         "args": [
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "ByPass",
-            "-File",
-            "./scripts/dev.ps1",
-            "-Version",
-            "0.0.0"
-         ],
-         "include": [
-            "*.ps1",
-            "*.psm1",
-            "*.psd1",
-            "*.ps1xml"
-         ]
-      },
-      {
-         "name": "test-module",
-         "group": "pre-push",
-         "command": "pwsh",
-         "args": [
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "ByPass",
-            "-File",
-            "./scripts/test.ps1"
-         ],
-         "include": [
-            "*.ps1",
-            "*.psm1",
-            "*.psd1",
-            "*.ps1xml"
-         ]
-      },
-      {
          "name": "test-powerprompt",
-         "group": "pre-push",
+         "group": "pre-commit",
          "command": "dotnet",
          "args": [
             "test",
@@ -83,11 +62,9 @@
             "PowerPrompt.slnx"
          ],
          "include": [
-            "**/*.cs",
-            "**/*.csproj",
-            "*.props",
-            "*.targets"
-         ]
+            "src/PowerPrompt*/**/*.cs"
+         ],
+         "filteringRule": "staged"
       }
    ]
 }
