@@ -175,3 +175,26 @@ install it as a global .NET tool. It packs a `0.0.0-dev.<timestamp>` version int
 To return to the latest release, run `dotnet tool update --global PowerPrompt`
 outside this repository: its `nuget.config` resolves `PowerPrompt` packages from
 `artifacts/nupkg` only.
+
+For work on Linux, `.devcontainer/` describes an Ubuntu 24.04 container with the
+SDK that `global.json` pins, `clang` for Native AOT, and the latest stable
+PowerShell. Open the repository in it through the Dev Containers extension or
+GitHub Codespaces. Creating the container runs `init.ps1`, so the Git hooks are in
+place before the first commit. The `bin` and `obj` folders of both .NET projects
+live in Docker volumes, so a Linux build in the container never mixes its output
+with a Windows build on the host. The container matches the host's processor, so
+on Apple silicon it builds `linux-arm64`, a runtime that `PowerPrompt` doesn't ship.
+
+Outside VS Code, the [Dev Containers CLI](https://github.com/devcontainers/cli)
+starts the container and runs commands in it, once the Docker engine is running:
+
+```pwsh
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . pwsh -NoProfile -File ./scripts/test.ps1 -Build
+```
+
+The image installs the SDK and PowerShell when it is built. After an SDK bump, run
+**Dev Containers: Rebuild Container**, and to pick up a newer PowerShell release,
+**Dev Containers: Rebuild Container Without Cache**. The `Dev Container` workflow
+builds the container and runs both test suites inside it whenever a file the
+container depends on changes.

@@ -1,0 +1,27 @@
+{
+  "name": "profile",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "mounts": [
+    "source=${devcontainerId}-powerprompt-bin,target=${containerWorkspaceFolder}/src/PowerPrompt/bin,type=volume",
+    "source=${devcontainerId}-powerprompt-obj,target=${containerWorkspaceFolder}/src/PowerPrompt/obj,type=volume",
+    "source=${devcontainerId}-tests-bin,target=${containerWorkspaceFolder}/src/PowerPrompt.Tests/bin,type=volume",
+    "source=${devcontainerId}-tests-obj,target=${containerWorkspaceFolder}/src/PowerPrompt.Tests/obj,type=volume"
+  ],
+  "postCreateCommand": "sudo chown vscode:vscode src/*/bin src/*/obj && git config --global --add safe.directory ${containerWorkspaceFolder} && pwsh -NoProfile -Command './scripts/init.ps1; exit $LASTEXITCODE'",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.powershell",
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.csdevkit",
+        "editorconfig.editorconfig",
+        "redhat.vscode-xml",
+        "github.vscode-github-actions",
+        "usernamehw.errorlens"
+      ]
+    }
+  }
+}
