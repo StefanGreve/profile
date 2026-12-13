@@ -31,6 +31,28 @@
     <RuntimeIdentifiers>$(ToolPackageRuntimeIdentifiers)</RuntimeIdentifiers>
   </PropertyGroup>
 
+  <PropertyGroup Label="Package metadata">
+    <Description>Renders the PowerShell prompt of profile.ps1 as a native executable that reads the Git state from the repository files, without starting git.</Description>
+    <PackageTags>dotnet;dotnet-tool;powershell;prompt;git</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/StefanGreve/profile</RepositoryUrl>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageReleaseNotes>$(RepositoryUrl)/blob/master/src/PowerPrompt/CHANGELOG.md</PackageReleaseNotes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.nuget.md" Pack="true" PackagePath="/README.md" />
+    <None Include="THIRD-PARTY-NOTICES.TXT" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!-- Packed straight from the compiler package, so the notices always match the runtime compiled into the binary. -->
+  <ItemGroup Condition="'$(ILCompilerTargetsPath)' != ''">
+    <None Include="$([System.IO.Path]::GetDirectoryName('$(ILCompilerTargetsPath)'))/../THIRD-PARTY-NOTICES.TXT"
+          Pack="true"
+          PackagePath="/THIRD-PARTY-NOTICES-DOTNET.TXT" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="System.CommandLine" />
   </ItemGroup>
