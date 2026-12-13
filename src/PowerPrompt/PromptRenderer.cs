@@ -32,7 +32,7 @@ internal static class PromptRenderer
         var prompt = new StringBuilder(160);
         bool colors = context.UseColors;
 
-        // [username@host]
+        // [username@host cwd]
         prompt.Append('[')
             .Append(Paint(AnsiCodes.BrightCyan, colors))
             .Append(context.UserName)
@@ -47,6 +47,7 @@ internal static class PromptRenderer
 
         if (context.BatteryPercent is int percent)
         {
+            // [ddd%]
             prompt.Append(' ')
                 .Append(Paint(AnsiCodes.White, colors))
                 .Append('[')
@@ -59,13 +60,18 @@ internal static class PromptRenderer
 
         if (options.DurationMs is long durationMs)
         {
+            // (HH:mm:ss:fff)
             prompt.Append(' ')
-                .Append(Paint(AnsiCodes.Yellow, colors)).Append('(').Append(FormatDuration(durationMs)).Append(')')
+                .Append(Paint(AnsiCodes.Yellow, colors))
+                .Append('(')
+                .Append(FormatDuration(durationMs))
+                .Append(')')
                 .Append(Paint(AnsiCodes.White, colors));
         }
 
         if (options.Timestamp)
         {
+            // (HH:mm:ss)
             prompt.Append(' ')
                 .Append(Paint(AnsiCodes.BrightBlack, colors))
                 .Append('(')
@@ -76,6 +82,7 @@ internal static class PromptRenderer
 
         if (git is not null)
         {
+            // ([gituser@]branch|tag|commit)
             prompt.Append(' ')
                 .Append(Paint(AnsiCodes.Blue, colors))
                 .Append('(')
@@ -92,6 +99,7 @@ internal static class PromptRenderer
 
         if (context.VirtualEnvironment is string environment)
         {
+            // (name)
             prompt.Append(' ')
                 .Append(Paint(AnsiCodes.Magenta, colors))
                 .Append('(')
@@ -100,6 +108,7 @@ internal static class PromptRenderer
                 .Append(Paint(AnsiCodes.White, colors));
         }
 
+        // #|>
         prompt.Append(Environment.NewLine)
             .Append(context.IsPrivileged ? '#' : '>', options.Nested + 1)
             .Append(' ');
