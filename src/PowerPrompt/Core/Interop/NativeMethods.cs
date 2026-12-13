@@ -1,4 +1,4 @@
-namespace PowerPrompt.Interop;
+namespace PowerPrompt.Core.Interop;
 
 /// <summary>
 ///     The native functions the tool calls, one file per library.

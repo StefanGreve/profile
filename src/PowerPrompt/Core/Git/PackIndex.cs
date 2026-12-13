@@ -5,7 +5,7 @@ using System.IO.Compression;
 
 using Microsoft.Win32.SafeHandles;
 
-namespace PowerPrompt.Git;
+namespace PowerPrompt.Core.Git;
 
 /// <summary>
 ///     Finds objects in a pack through its index, in version 2 of the index format.
@@ -130,6 +130,8 @@ internal sealed class PackIndex
         return TagObject.ReadTarget(inflater, withHeader: false);
     }
 
+    #region Helpers
+
     private static long ReadOffset(SafeFileHandle index, uint count, uint position)
     {
         long offsets = HeaderLength + FanoutLength + ((long)count * (NameLength + sizeof(uint)));
@@ -161,4 +163,6 @@ internal sealed class PackIndex
             throw new EndOfStreamException();
         }
     }
+
+    #endregion
 }

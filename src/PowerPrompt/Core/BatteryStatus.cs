@@ -1,9 +1,10 @@
 using System;
 using System.Runtime.Versioning;
 
-using PowerPrompt.Interop;
+using PowerPrompt.Core.Internals.Terminal;
+using PowerPrompt.Core.Interop;
 
-namespace PowerPrompt;
+namespace PowerPrompt.Core;
 
 /// <summary>
 ///     Reads the charge of the battery from the operating system, and picks the color the prompt shows it in.
@@ -93,6 +94,8 @@ internal static class BatteryStatus
             >= 0 and < 30 => AnsiCodes.Red,
             _ => AnsiCodes.White,
         };
+
+    #region Helpers
 
     [SupportedOSPlatform("windows")]
     private static int? ReadWindows() =>
@@ -212,4 +215,6 @@ internal static class BatteryStatus
                 ? value
                 : null;
     }
+
+    #endregion
 }

@@ -3,9 +3,11 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-using PowerPrompt.Git;
+using PowerPrompt.Cli;
+using PowerPrompt.Core.Git;
+using PowerPrompt.Core.Internals.Terminal;
 
-namespace PowerPrompt;
+namespace PowerPrompt.Core;
 
 /// <summary>
 ///     Renders the prompt of <c>profile.ps1</c> from the parsed options and the calling process.
@@ -135,6 +137,10 @@ internal static class PromptRenderer
             $"{duration.Hours:D2}:{duration.Minutes:D2}:{duration.Seconds:D2}:{duration.Milliseconds:D3}");
     }
 
+    #region Helpers
+
     private static string Paint(string code, bool useColors) =>
         useColors ? code : string.Empty;
+
+    #endregion
 }

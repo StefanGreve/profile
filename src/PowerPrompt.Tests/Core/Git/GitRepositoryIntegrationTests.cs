@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 
-using PowerPrompt.Git;
+using PowerPrompt.Core.Git;
 using PowerPrompt.Tests.Fixtures;
 
-namespace PowerPrompt.Tests.Git;
+namespace PowerPrompt.Tests.Core.Git;
 
 /// <summary>
 ///     Integration tests that compare the <see cref="GitRepository"/> class with the git CLI, on repositories that

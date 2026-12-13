@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 
-namespace PowerPrompt.Git;
+namespace PowerPrompt.Core.Git;
 
 /// <summary>
 ///     Reads the state of a Git repository from its files, without starting <c>git</c>.
@@ -133,6 +133,8 @@ internal sealed class GitRepository
             ?? GitConfig.ReadValue(Path.Join(home, ".gitconfig"), "user", "name")
             ?? GitConfig.ReadValue(Path.Join(xdgDirectory, "git", "config"), "user", "name");
     }
+
+    #region Helpers
 
     private static GitRepository Open(string gitDirectory)
     {
@@ -352,6 +354,8 @@ internal sealed class GitRepository
 
         return (newline < 0 ? text : text[..newline]).Trim();
     }
+
+    #endregion
 
     private sealed record PackedReferences(Dictionary<string, PackedReference> References, bool IsPeeled);
 

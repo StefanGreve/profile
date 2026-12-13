@@ -1,8 +1,8 @@
 using System.Threading.Tasks;
 
-using PowerPrompt.Git;
+using PowerPrompt.Core.Git;
 
-namespace PowerPrompt.Tests.Git;
+namespace PowerPrompt.Tests.Core.Git;
 
 /// <summary>
 ///     Unit tests for the <see cref="VersionComparer"/> class.

@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 
-namespace PowerPrompt;
+using PowerPrompt.Core;
+
+namespace PowerPrompt.Cli;
 
 /// <summary>
 ///     The facts about the calling process that the prompt shows.

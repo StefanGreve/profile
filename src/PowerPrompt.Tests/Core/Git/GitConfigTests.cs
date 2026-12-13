@@ -1,10 +1,10 @@
 using System.IO;
 using System.Threading.Tasks;
 
-using PowerPrompt.Git;
+using PowerPrompt.Core.Git;
 using PowerPrompt.Tests.Fixtures;
 
-namespace PowerPrompt.Tests.Git;
+namespace PowerPrompt.Tests.Core.Git;
 
 /// <summary>
 ///     Unit tests for the <see cref="GitConfig"/> class.

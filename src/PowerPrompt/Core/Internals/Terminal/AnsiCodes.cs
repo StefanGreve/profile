@@ -1,4 +1,4 @@
-namespace PowerPrompt;
+namespace PowerPrompt.Core.Internals.Terminal;
 
 /// <summary>
 ///     Provides the foreground color sequences of <c>$PSStyle.Foreground</c>, which the prompt of

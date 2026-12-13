@@ -1,6 +1,8 @@
 using System.Threading.Tasks;
 
-namespace PowerPrompt.Tests;
+using PowerPrompt.Core;
+
+namespace PowerPrompt.Tests.Core;
 
 /// <summary>
 ///     Unit tests for the <see cref="BatteryStatus"/> class.

@@ -406,5 +406,5 @@ dotnet_naming_style.s_camelcase.capitalization = camel_case
 dotnet_diagnostic.CA1060.severity = warning
 
 # NativeMethods is partial, so the file of each platform folder keeps the namespace of the class
-[src/PowerPrompt/Interop/*/*.cs]
+[src/PowerPrompt/Core/Interop/*/*.cs]
 dotnet_diagnostic.IDE0130.severity = none

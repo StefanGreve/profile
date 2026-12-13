@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace PowerPrompt.Git;
+namespace PowerPrompt.Core.Git;
 
 /// <summary>
 ///     Reads the object that an annotated tag points at, from the inflated content of the tag object.

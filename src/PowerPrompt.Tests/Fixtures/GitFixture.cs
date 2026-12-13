@@ -209,6 +209,8 @@ internal sealed class GitFixture : IDisposable
         }
     }
 
+    #region Helpers
+
     private static void WriteEntryHeader(Stream stream, int type, long size)
     {
         int current = (type << 4) | (int)(size & 0x0F);
@@ -237,4 +239,6 @@ internal sealed class GitFixture : IDisposable
         BinaryPrimitives.WriteUInt64BigEndian(buffer, value);
         stream.Write(buffer);
     }
+
+    #endregion
 }

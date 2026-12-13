@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace PowerPrompt.Git;
+namespace PowerPrompt.Core.Git;
 
 /// <summary>
 ///     Reads single values from Git configuration files.
@@ -66,6 +66,8 @@ internal static class GitConfig
         return value;
     }
 
+    #region Helpers
+
     private static string ParseValue(ReadOnlySpan<char> raw)
     {
         var value = new StringBuilder(raw.Length);
@@ -106,4 +108,6 @@ internal static class GitConfig
 
         return value.ToString(0, length);
     }
+
+    #endregion
 }

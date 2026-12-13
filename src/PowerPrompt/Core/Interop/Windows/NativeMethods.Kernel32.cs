@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace PowerPrompt.Interop;
+namespace PowerPrompt.Core.Interop;
 
 internal static partial class NativeMethods
 {

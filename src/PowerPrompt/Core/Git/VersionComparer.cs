@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace PowerPrompt.Git;
+namespace PowerPrompt.Core.Git;
 
 /// <summary>
 ///     Orders tag names as <c>git tag --sort=version:refname</c> does, so that <c>v1.9.0</c> comes before
@@ -109,6 +109,8 @@ internal sealed class VersionComparer : IComparer<string>
         }
     }
 
+    #region Helpers
+
     private static int At(byte[] text, int index) =>
         index < text.Length ? text[index] : 0;
 
@@ -117,4 +119,6 @@ internal sealed class VersionComparer : IComparer<string>
 
     private static int Class(int character) =>
         (character == '0' ? 1 : 0) + (IsDigit(character) ? 1 : 0);
+
+    #endregion
 }

@@ -1,7 +1,9 @@
 using System.IO;
 using System.Threading.Tasks;
 
-namespace PowerPrompt.Tests;
+using PowerPrompt.Cli;
+
+namespace PowerPrompt.Tests.Cli;
 
 /// <summary>
 ///     Unit tests for the <see cref="PromptContext"/> class.

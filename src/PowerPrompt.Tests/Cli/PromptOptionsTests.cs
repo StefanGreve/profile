@@ -3,7 +3,9 @@ using System.CommandLine;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace PowerPrompt.Tests;
+using PowerPrompt.Cli;
+
+namespace PowerPrompt.Tests.Cli;
 
 /// <summary>
 ///     Unit tests for the <see cref="PromptOptions"/> class.

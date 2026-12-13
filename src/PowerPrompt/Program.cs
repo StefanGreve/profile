@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using System.Text;
 
-using PowerPrompt.Git;
+using PowerPrompt.Cli;
+using PowerPrompt.Core;
+using PowerPrompt.Core.Git;
 
 namespace PowerPrompt;
 
@@ -33,9 +35,13 @@ internal static class Program
             .Invoke();
     }
 
+    #region Helpers
+
     private static void Write(string text)
     {
         using Stream output = Console.OpenStandardOutput();
         output.Write(Encoding.UTF8.GetBytes(text));
     }
+
+    #endregion
 }

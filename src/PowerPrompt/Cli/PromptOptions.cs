@@ -3,7 +3,7 @@ using System.CommandLine;
 using System.CommandLine.Parsing;
 using System.Globalization;
 
-namespace PowerPrompt;
+namespace PowerPrompt.Cli;
 
 /// <summary>
 ///     The values of the command line, after parsing.
@@ -94,6 +94,8 @@ internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, 
         return command;
     }
 
+    #region Helpers
+
     // Validators run before conversion errors are recorded, and reading the value of an unconvertible token throws
     // (dotnet/command-line-api#2645), so the token is parsed here and type errors are left to the parser.
     private static void RejectNegative(OptionResult result)
@@ -105,4 +107,6 @@ internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, 
             result.AddError($"{result.Option.Name} must not be negative.");
         }
     }
+
+    #endregion
 }

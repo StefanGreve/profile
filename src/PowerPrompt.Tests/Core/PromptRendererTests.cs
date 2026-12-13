@@ -2,9 +2,11 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 
-using PowerPrompt.Git;
+using PowerPrompt.Cli;
+using PowerPrompt.Core;
+using PowerPrompt.Core.Git;
 
-namespace PowerPrompt.Tests;
+namespace PowerPrompt.Tests.Core;
 
 /// <summary>
 ///     Unit tests for the <see cref="PromptRenderer"/> class.

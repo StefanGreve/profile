@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace PowerPrompt.Git;
+namespace PowerPrompt.Core.Git;
 
 /// <summary>
 ///     The state of the repository that the prompt shows after the duration.
@@ -56,8 +56,12 @@ internal sealed record GitSegment(string Head, string? UserName)
         }
     }
 
+    #region Helpers
+
     private static string HomeDirectory =>
         Environment.GetEnvironmentVariable("HOME") is { Length: > 0 } home
             ? home
             : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+    #endregion
 }
