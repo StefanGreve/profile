@@ -164,12 +164,12 @@ See also
 [`Types.ps1xml` and `Format.ps1xml` files](https://code.visualstudio.com/docs/languages/powershell#_typesps1xml-and-formatps1xml-files)
 for editing `ps1xml` files.
 
-Use the `install-powerprompt.ps1` script to build `PowerPrompt` from source and
+Use the `powerprompt.ps1` script to build `PowerPrompt` from source and
 install it as a global .NET tool. It packs a `0.0.0-dev.<timestamp>` version into
 `artifacts/nupkg` and replaces the installed tool with it.
 
 ```pwsh
-./scripts/install-powerprompt.ps1
+./scripts/powerprompt.ps1
 ```
 
 To return to the latest release, run `dotnet tool update --global PowerPrompt`
