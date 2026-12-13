@@ -65,6 +65,30 @@
             "src/PowerPrompt*/**/*.cs"
          ],
          "filteringRule": "staged"
+      },
+      {
+         "name": "check-lock-files",
+         "group": "pre-push",
+         "command": "git",
+         "args": [
+            "diff",
+            "HEAD",
+            "--exit-code",
+            "--stat",
+            "--",
+            "*packages.lock.json"
+         ]
+      },
+      {
+         "name": "restore-locked",
+         "group": "pre-push",
+         "command": "dotnet",
+         "args": [
+            "restore",
+            "PowerPrompt.slnx",
+            "--locked-mode",
+            "--force"
+         ]
       }
    ]
 }
