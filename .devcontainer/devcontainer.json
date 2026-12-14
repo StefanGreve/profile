@@ -10,7 +10,7 @@
     "source=${devcontainerId}-tests-bin,target=${containerWorkspaceFolder}/src/PowerPrompt.Tests/bin,type=volume",
     "source=${devcontainerId}-tests-obj,target=${containerWorkspaceFolder}/src/PowerPrompt.Tests/obj,type=volume"
   ],
-  "postCreateCommand": "sudo chown vscode:vscode src/*/bin src/*/obj && git config --global --add safe.directory ${containerWorkspaceFolder} && pwsh -NoProfile -Command './scripts/init.ps1; exit $LASTEXITCODE'",
+  "postCreateCommand": "sudo chown vscode:vscode src/*/bin src/*/obj && git config --global --add safe.directory ${containerWorkspaceFolder} && make setup",
   "customizations": {
     "vscode": {
       "extensions": [

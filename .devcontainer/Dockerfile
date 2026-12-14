@@ -2,9 +2,9 @@ FROM mcr.microsoft.com/devcontainers/base:2-noble
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# clang links the Native AOT binary.
+# clang links the Native AOT binary, and make runs the Makefile.
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends clang \
+    && apt-get install --yes --no-install-recommends clang make \
     && rm -rf /var/lib/apt/lists/*
 
 # Copied alone, so that this layer rebuilds exactly when the SDK pin moves.

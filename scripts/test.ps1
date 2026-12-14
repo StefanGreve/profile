@@ -30,7 +30,11 @@ process {
             Build = $Build.IsPresent
         }
 
-    Invoke-Pester -Container $Container -Output Detailed
+    $Result = Invoke-Pester -Container $Container -Output Detailed -PassThru
+
+    if ($Result.Result -ne "Passed") {
+        exit 1
+    }
 }
 clean {
     Pop-Location
