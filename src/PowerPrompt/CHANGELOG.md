@@ -7,7 +7,7 @@
 - `powerprompt` renders the prompt of `profile.ps1` as a Native AOT tool for `win-x64`, `osx-arm64` and
   `linux-x64`: user, host and directory, the `>` or `#` marker per nested level, the duration of the last command
   (`--duration-ms`), the Git branch or tag with the optional `user.name` (`--git-user`), the time
-  (`--timestamp`), the battery charge while on battery power (`--battery`) and the active Python virtual
+  (`--timestamp`), the battery charge on battery power or while charging (`--battery`) and the active Python virtual
   environment.
 - The Git state is read from the repository files, so a render starts no `git` process. Loose and packed refs,
   worktrees, submodules and annotated tags in loose objects or packs are supported.
@@ -21,3 +21,6 @@ Compared to the `prompt` function of `profile.ps1` before PowerPrompt:
 - Several tags on `HEAD` show the lowest in version order instead of `System.Object[]`.
 - The prompt leaves `$LASTEXITCODE` untouched.
 - The virtual environment renders as ` (<name>)` after the Git segment instead of directly after it.
+- The battery charge shows on battery power or while the battery is charging, on Windows and macOS alike. The
+  former rule depended on the status names of `Get-Battery`, so Windows also showed the charge on AC power when the
+  battery reported a full or partial charge, and macOS showed `[100%]` on AC power at full charge.

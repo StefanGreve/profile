@@ -87,6 +87,21 @@ internal static partial class NativeMethods
     internal static partial bool CFNumberGetValue(nint number, nint theType, out int valuePtr);
 
     /// <summary>
+    ///     Reads the value of a Boolean.
+    /// </summary>
+    /// <param name="boolean">
+    ///     The Boolean.
+    /// </param>
+    /// <returns>
+    ///     The value.
+    /// </returns>
+    [SupportedOSPlatform("macos")]
+    [LibraryImport(Libraries.CoreFoundation)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool CFBooleanGetValue(nint boolean);
+
+    /// <summary>
     ///     Creates a string from a C string, which <see cref="CFRelease"/> releases.
     /// </summary>
     /// <param name="alloc">
@@ -131,7 +146,7 @@ internal static partial class NativeMethods
     ///     The value.
     /// </param>
     /// <returns>
-    ///     The type, to compare with <see cref="CFNumberGetTypeID"/>.
+    ///     The type, to compare with <see cref="CFNumberGetTypeID"/> or <see cref="CFBooleanGetTypeID"/>.
     /// </returns>
     [SupportedOSPlatform("macos")]
     [LibraryImport(Libraries.CoreFoundation)]
@@ -148,6 +163,17 @@ internal static partial class NativeMethods
     [LibraryImport(Libraries.CoreFoundation)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial nuint CFNumberGetTypeID();
+
+    /// <summary>
+    ///     Gets the type of Booleans.
+    /// </summary>
+    /// <returns>
+    ///     The type.
+    /// </returns>
+    [SupportedOSPlatform("macos")]
+    [LibraryImport(Libraries.CoreFoundation)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial nuint CFBooleanGetTypeID();
 
     /// <summary>
     ///     Releases a value that a copy or create function returned.

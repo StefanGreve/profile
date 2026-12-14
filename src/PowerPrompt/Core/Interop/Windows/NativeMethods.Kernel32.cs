@@ -13,6 +13,11 @@ internal static partial class NativeMethods
     internal const byte AC_LINE_OFFLINE = 0;
 
     /// <summary>
+    ///     The bit of <see cref="SYSTEM_POWER_STATUS.BatteryFlag"/> that marks a battery that is charging.
+    /// </summary>
+    internal const byte BATTERY_FLAG_CHARGING = 8;
+
+    /// <summary>
     ///     The bit of <see cref="SYSTEM_POWER_STATUS.BatteryFlag"/> that marks a device without a battery. The value
     ///     255, which marks an unknown status, carries it as well.
     /// </summary>
@@ -45,7 +50,8 @@ internal static partial class NativeMethods
         internal byte ACLineStatus;
 
         /// <summary>
-        ///     The charge state as bit flags, with <see cref="BATTERY_FLAG_NO_SYSTEM_BATTERY"/> for no battery.
+        ///     The charge state as bit flags, with <see cref="BATTERY_FLAG_CHARGING"/> while the battery is charging
+        ///     and <see cref="BATTERY_FLAG_NO_SYSTEM_BATTERY"/> for no battery.
         /// </summary>
         internal byte BatteryFlag;
 

@@ -24,7 +24,7 @@ namespace PowerPrompt.Cli;
 ///     Whether the prompt shows the current time after the duration.
 /// </param>
 /// <param name="Battery">
-///     Whether the prompt shows the battery charge while the device runs on battery power.
+///     Whether the prompt shows the battery charge while the device runs on battery power or the battery is charging.
 /// </param>
 internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, bool GitUser, bool Timestamp, bool Battery)
 {
@@ -67,7 +67,7 @@ internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, 
 
         var battery = new Option<bool>("--battery")
         {
-            Description = "Show the battery charge while the device runs on battery power.",
+            Description = "Show the battery charge while the device runs on battery power or the battery is charging.",
         };
 
         nested.Validators.Add(RejectNegative);

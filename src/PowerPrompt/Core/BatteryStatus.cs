@@ -20,15 +20,16 @@ internal static class BatteryStatus
     private const string InternalBattery = "InternalBattery";
     private const string CurrentCapacityKey = "Current Capacity";
     private const string MaxCapacityKey = "Max Capacity";
+    private const string IsChargingKey = "Is Charging";
 
     /// <summary>
-    ///     Reads the charge while the device runs on battery power.
+    ///     Reads the charge while the device runs on battery power or the battery is charging.
     /// </summary>
     /// <returns>
-    ///     The charge in percent, or <see langword="null"/> on AC power, without a battery, when the system reports no
-    ///     charge, or on a system other than Windows and macOS.
+    ///     The charge in percent, or <see langword="null"/> on AC power without charging, without a battery, when the
+    ///     system reports no charge, or on a system other than Windows and macOS.
     /// </returns>
-    internal static int? ReadDischargingPercent()
+    internal static int? ReadChargePercent()
     {
         try
         {
@@ -61,21 +62,44 @@ internal static class BatteryStatus
     ///     The AC line status, <see cref="NativeMethods.AC_LINE_OFFLINE"/> on battery power.
     /// </param>
     /// <param name="batteryFlag">
-    ///     The battery flags, with <see cref="NativeMethods.BATTERY_FLAG_NO_SYSTEM_BATTERY"/> for no battery.
+    ///     The battery flags, with <see cref="NativeMethods.BATTERY_FLAG_CHARGING"/> while the battery is charging and
+    ///     <see cref="NativeMethods.BATTERY_FLAG_NO_SYSTEM_BATTERY"/> for no battery.
     /// </param>
     /// <param name="batteryLifePercent">
     ///     The remaining charge, or 255 when unknown.
     /// </param>
     /// <returns>
-    ///     The charge in percent while on battery power, <see langword="null"/> otherwise.
+    ///     The charge in percent on battery power or while the battery is charging, <see langword="null"/> otherwise.
     /// </returns>
     internal static int? FromPowerStatus(byte acLineStatus, byte batteryFlag, byte batteryLifePercent)
     {
         bool onBattery = acLineStatus == NativeMethods.AC_LINE_OFFLINE;
+        bool charging = (batteryFlag & NativeMethods.BATTERY_FLAG_CHARGING) != 0;
         bool hasBattery = (batteryFlag & NativeMethods.BATTERY_FLAG_NO_SYSTEM_BATTERY) == 0;
 
-        return onBattery && hasBattery && batteryLifePercent <= 100 ? batteryLifePercent : null;
+        return (onBattery || charging) && hasBattery && batteryLifePercent <= 100 ? batteryLifePercent : null;
     }
+
+    /// <summary>
+    ///     Interprets the internal battery that macOS reports.
+    /// </summary>
+    /// <param name="onBattery">
+    ///     Whether the battery powers the device, as <c>IOPSGetProvidingPowerSourceType</c> reports it.
+    /// </param>
+    /// <param name="charging">
+    ///     Whether the battery is charging, from its <c>Is Charging</c> key.
+    /// </param>
+    /// <param name="currentCapacity">
+    ///     The capacity left, from its <c>Current Capacity</c> key.
+    /// </param>
+    /// <param name="maxCapacity">
+    ///     The capacity when full, in the same unit, from its <c>Max Capacity</c> key.
+    /// </param>
+    /// <returns>
+    ///     The charge in percent on battery power or while the battery is charging, <see langword="null"/> otherwise.
+    /// </returns>
+    internal static int? FromPowerSource(bool onBattery, bool charging, int currentCapacity, int maxCapacity) =>
+        (onBattery || charging) && maxCapacity > 0 ? (int)Math.Round(currentCapacity * 100.0 / maxCapacity) : null;
 
     /// <summary>
     ///     Picks the color of a charge, in the bands of the prompt that <c>profile.ps1</c> rendered itself.
@@ -115,11 +139,7 @@ internal static class BatteryStatus
 
         try
         {
-            if (!StringEquals(NativeMethods.IOPSGetProvidingPowerSourceType(snapshot), BatteryPower))
-            {
-                return null;
-            }
-
+            bool onBattery = StringEquals(NativeMethods.IOPSGetProvidingPowerSourceType(snapshot), BatteryPower);
             nint sources = NativeMethods.IOPSCopyPowerSourcesList(snapshot);
 
             if (sources == 0)
@@ -142,7 +162,7 @@ internal static class BatteryStatus
                         && ReadInt32(description, CurrentCapacityKey) is int current
                         && ReadInt32(description, MaxCapacityKey) is int maximum and > 0)
                     {
-                        return (int)Math.Round(current * 100.0 / maximum);
+                        return FromPowerSource(onBattery, ReadBoolean(description, IsChargingKey), current, maximum);
                     }
                 }
 
@@ -214,6 +234,16 @@ internal static class BatteryStatus
             && NativeMethods.CFNumberGetValue(number, NativeMethods.kCFNumberSInt32Type, out int value)
                 ? value
                 : null;
+    }
+
+    [SupportedOSPlatform("macos")]
+    private static bool ReadBoolean(nint dictionary, string key)
+    {
+        nint value = GetValue(dictionary, key);
+
+        return value != 0
+            && NativeMethods.CFGetTypeID(value) == NativeMethods.CFBooleanGetTypeID()
+            && NativeMethods.CFBooleanGetValue(value);
     }
 
     #endregion

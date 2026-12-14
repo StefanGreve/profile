@@ -27,8 +27,8 @@ internal sealed record PromptContext(string UserName, string MachineName, bool I
     internal string? VirtualEnvironment { get; init; }
 
     /// <summary>
-    ///     Gets the battery charge in percent while the device runs on battery power, or <see langword="null"/>
-    ///     otherwise and when the prompt does not show it.
+    ///     Gets the battery charge in percent while the device runs on battery power or the battery is charging, or
+    ///     <see langword="null"/> otherwise and when the prompt does not show it.
     /// </summary>
     internal int? BatteryPercent { get; init; }
 
@@ -50,7 +50,7 @@ internal sealed record PromptContext(string UserName, string MachineName, bool I
         {
             LocalTime = TimeProvider.System.GetLocalNow(),
             VirtualEnvironment = VirtualEnvironmentName(Environment.GetEnvironmentVariable("VIRTUAL_ENV")),
-            BatteryPercent = withBattery ? BatteryStatus.ReadDischargingPercent() : null,
+            BatteryPercent = withBattery ? BatteryStatus.ReadChargePercent() : null,
         };
 
     /// <summary>
