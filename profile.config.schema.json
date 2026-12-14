@@ -46,12 +46,12 @@
         },
         "Modules": {
             "type": "array",
-            "description": "PowerShell module names to import on profile launch. A warning is emitted for any module that is not installed.",
+            "description": "PowerShell module names to import on profile launch. Installed modules also load automatically the first time one of their commands runs, so list only modules that must be loaded at launch. A warning is emitted for any module that is not installed.",
             "items": {
                 "type": "string"
             },
             "uniqueItems": true,
-            "default": [ "PowerTools" ]
+            "default": []
         },
         "RegisterNativeCompletions": {
             "type": "array",
@@ -69,7 +69,7 @@
             "properties": {
                 "EnableBatteryStatus": {
                     "type": "boolean",
-                    "description": "Display the remaining battery charge while running on battery power.",
+                    "description": "Display the remaining battery charge while running on battery power or charging.",
                     "default": false
                 },
                 "EnableGitUserName": {

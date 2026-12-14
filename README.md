@@ -62,7 +62,7 @@ the form of a JSON schema file.
     "DefaultEncoding": "utf8",
     "DotSourceDirectory": "~/Documents/Scripts",
     "EnableClassicProgressbar": true,
-    "Modules": [ "PowerTools" ],
+    "Modules": [],
     "Prompt": {
         "EnableBatteryStatus": true,
         "EnableGitUserName": true,
@@ -71,6 +71,16 @@ the form of a JSON schema file.
     "RegisterNativeCompletions": [ "gh", "pip", "winget" ]
 }
 ```
+
+> [!NOTE]
+> PowerShell
+> [imports an installed module automatically](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_modules#module-autoloading)
+> the first time one of its commands runs, so `Modules` only needs the modules that must be
+> loaded at launch. `PowerTools` is not listed by default, which keeps its import time out
+> of every launch. Until its first use, its `[Battery]` and `[XKCD]` type accelerators are
+> missing, and the first tab completion of one of its parameters loads the module without
+> suggesting anything. `install.ps1` keeps an existing `profile.config.json`, so remove
+> `PowerTools` there by hand.
 
 > [!NOTE]
 > Completion scripts are cached, so the generator only runs on the first profile load

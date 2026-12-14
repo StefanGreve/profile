@@ -27,7 +27,6 @@ $ProfileConfigFile = if (Test-Path $ProfileConfigPath) {
     [PSCustomObject]@{
         DefaultCulture = "en-US"
         DefaultEncoding = "utf8"
-        Modules = @("PowerTools")
     }
 }
 
