@@ -1,6 +1,7 @@
 # PowerShell Profile
 
 [![Unit Test](https://github.com/StefanGreve/profile/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/unit-tests.yml)
+[![PowerPrompt](https://github.com/StefanGreve/profile/actions/workflows/powerprompt.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/powerprompt.yml)
 [![Publish Module](https://github.com/StefanGreve/profile/actions/workflows/publish-module.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/publish-module.yml)
 ![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/powertools?label=PSGallery%20Version)
 ![PowerShell Version](https://img.shields.io/badge/PowerShell_Version-7.4-blue)
@@ -18,24 +19,24 @@ on the PowerShell Gallery and on NuGet.
 ## Setup
 
 Run [`install.ps1`](./install.ps1) as _administrator_ to download `profile.ps1`,
-symlink it to your selected `$PROFILE`, and install the `PowerTools` module
-(which provides the remaining scripts):
+symlink it to your selected `$PROFILE`, install the `PowerTools` module (which
+provides the remaining scripts), and install or update
+[`PowerPrompt`](./src/PowerPrompt), the Native AOT .NET tool that renders the
+command prompt. The installer requires the .NET 10 SDK or later:
 
 ```powershell
 irm "https://raw.githubusercontent.com/StefanGreve/profile/master/install.ps1" | iex
 ```
 
 > [!IMPORTANT]
-> `profile.ps1` requires [`PowerPrompt`](./src/PowerPrompt), a Native AOT .NET tool
-> that renders the command prompt. Installing it requires the .NET 10 SDK or later:
+> `profile.ps1` requires `PowerPrompt`. Without it, the profile prints a warning on
+> startup and PowerShell shows its default prompt. `PowerPrompt` ships for Windows
+> (x64), macOS (Apple silicon) and Linux (x64). To install or update it without the
+> installer, run this command outside of this repository:
 >
 > ```pwsh
-> dotnet tool install --global PowerPrompt
+> dotnet tool update --global PowerPrompt
 > ```
->
-> Without it, the profile prints a warning on startup and PowerShell shows its
-> default prompt. `PowerPrompt` ships for Windows (x64), macOS (Apple silicon) and
-> Linux (x64).
 
 > [!TIP]
 > Set your `ExecutionPolicy` to `Unrestricted` in order to run the installer
@@ -181,6 +182,17 @@ install it as a global .NET tool. It packs a `0.0.0-dev.<timestamp>` version int
 ```pwsh
 ./scripts/powerprompt.ps1
 ```
+
+Run the unit and integration tests of `PowerPrompt` with the .NET CLI:
+
+```pwsh
+dotnet test --solution PowerPrompt.slnx
+```
+
+New releases of `PowerPrompt` are published to nuget.org by the `PowerPrompt`
+GitHub Actions workflow when it runs with a version number as input. It builds
+the package of each runtime on its own operating system, then pushes the three
+runtime packages and, last, the package that points to them.
 
 To return to the latest release, run `dotnet tool update --global PowerPrompt`
 outside this repository: its `nuget.config` resolves `PowerPrompt` packages from

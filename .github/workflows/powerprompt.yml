@@ -25,8 +25,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   build:
@@ -114,3 +114,63 @@ jobs:
           name: nupkg-${{ matrix.rid }}
           path: artifacts/nupkg/PowerPrompt.${{ matrix.rid }}.*.nupkg
           if-no-files-found: error
+
+  publish:
+    name: Publish
+    if: ${{ inputs.version != '' }}
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Repository
+        uses: actions/checkout@v7
+
+      - name: Set up the .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            src/PowerPrompt/packages.lock.json
+
+      - name: Pack the Pointer Package
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          dotnet pack src/PowerPrompt `
+            --configuration Release `
+            "-p:Version=$env:VERSION"
+
+      - name: Download the RID Packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: nupkg-*
+          path: artifacts/nupkg
+          merge-multiple: true
+
+      - name: Push the Packages
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          $Packages = @(
+              foreach ($RuntimeIdentifier in "win-x64", "linux-x64", "osx-arm64") {
+                  "PowerPrompt.${RuntimeIdentifier}.$env:VERSION.nupkg"
+              }
+              "PowerPrompt.$env:VERSION.nupkg"
+          )
+
+          foreach ($Package in $Packages) {
+              dotnet nuget push "artifacts/nupkg/$Package" `
+                --api-key $env:NUGET_API_KEY `
+                --source https://api.nuget.org/v3/index.json `
+                --skip-duplicate
+
+              if ($LASTEXITCODE -ne 0) {
+                  Write-Error -Message "Failed to push $Package." -Category InvalidResult
+                  exit 1
+              }
+          }

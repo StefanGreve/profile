@@ -11,7 +11,11 @@ function Install-Profile {
         .DESCRIPTION
         Bootstraps the environment by downloading profile.ps1 from this repository,
         creating a symbolic link from the selected $PROFILE location to the downloaded
-        file, and installing the PowerTools module (which provides the remaining scripts).
+        file, installing the PowerTools module (which provides the remaining scripts),
+        and installing or updating PowerPrompt, the .NET tool that renders the prompt.
+
+        PowerPrompt requires the .NET 10 SDK or later. It is installed as a global .NET
+        tool, which is always installed for the current user, whatever -ProfileKind selects.
 
         When -ProfileKind is not supplied and the session is interactive, the command
         prompts for the profile location to link. This lets the `irm ... | iex` one-liner,
@@ -84,6 +88,18 @@ function Install-Profile {
                 -Category NotInstalled
         }
 
+        if (!(Get-Command dotnet -ErrorAction SilentlyContinue)) {
+            Write-Error "The .NET SDK is required (for PowerPrompt), but dotnet could not be found in PATH." `
+                -Category NotInstalled
+        }
+
+        $SdkMajorVersions = dotnet --list-sdks | ForEach-Object { [int] $_.Split(".")[0] }
+
+        if (!($SdkMajorVersions | Where-Object { $_ -ge 10 })) {
+            Write-Error "The .NET 10 SDK or later is required (for PowerPrompt), but no such SDK is installed." `
+                -Category NotInstalled
+        }
+
         $CanPrompt = [Environment]::UserInteractive -and !([Console]::IsInputRedirected)
 
         if (!$PSBoundParameters.ContainsKey("ProfileKind") -and $CanPrompt) {
@@ -144,14 +160,14 @@ function Install-Profile {
     process {
         if (!$PSCmdlet.ShouldProcess($ProfileTargetPath, "Install PowerShell profile")) { return }
 
-        Write-Host "[1/3] " -ForegroundColor DarkGray -NoNewline
+        Write-Host "[1/4] " -ForegroundColor DarkGray -NoNewline
         Write-Host "Download PowerShell Profile . . . " -NoNewline
         $ProfileSource = [Path]::GetFullPath([Path]::Join($TargetDirectory, "profile.ps1"))
         $null = [Directory]::CreateDirectory($TargetDirectory)
         Invoke-RestMethod -Uri "https://raw.githubusercontent.com/StefanGreve/profile/master/profile.ps1" -OutFile $ProfileSource
         Write-Host "done" -ForegroundColor Green
 
-        Write-Host "[2/3] " -ForegroundColor DarkGray -NoNewline
+        Write-Host "[2/4] " -ForegroundColor DarkGray -NoNewline
         Write-Host "Create PowerShell Profile . . . " -NoNewline
         $ProfileParentDirectory = [Path]::GetDirectoryName($ProfileTargetPath)
         $null = [Directory]::CreateDirectory($ProfileParentDirectory)
@@ -177,10 +193,29 @@ function Install-Profile {
 
         Write-Host "done" -ForegroundColor Green
 
-        Write-Host "[3/3] " -ForegroundColor DarkGray -NoNewline
+        Write-Host "[3/4] " -ForegroundColor DarkGray -NoNewline
         Write-Host "Install Dependencies . . . " -NoNewline
         $InstallScope = $ProfileKind.StartsWith("All") ? "AllUsers" : "CurrentUser"
         Install-Module PowerTools -Scope $InstallScope -Force
+        Write-Host "done" -ForegroundColor Green
+
+        Write-Host "[4/4] " -ForegroundColor DarkGray -NoNewline
+        Write-Host "Install PowerPrompt . . . " -NoNewline
+
+        # A nuget.config in the working directory, such as the one of this repository, can redirect the package source.
+        Push-Location -LiteralPath ([Path]::GetTempPath())
+
+        try {
+            $ToolOutput = dotnet tool update --global PowerPrompt 2>&1
+        } finally {
+            Pop-Location
+        }
+
+        if ($LASTEXITCODE -ne 0) {
+            Write-Error "Failed to install PowerPrompt: $($ToolOutput -join [Environment]::NewLine)" `
+                -Category InvalidResult
+        }
+
         Write-Host "done" -ForegroundColor Green
 
         Write-Host ""
