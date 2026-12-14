@@ -13,8 +13,10 @@
             "./scripts/test.ps1 -Build; exit $LASTEXITCODE"
          ],
          "include": [
-            "src/PowerTools/**/*.ps1",
-            "tests/**/*.ps1"
+            "src/PowerTools/**",
+            "tests/**/*.ps1",
+            "scripts/build.ps1",
+            "scripts/test.ps1"
          ],
          "filteringRule": "staged"
       },
