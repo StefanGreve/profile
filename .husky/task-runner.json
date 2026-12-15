@@ -2,6 +2,25 @@
    "$schema": "https://alirezanet.github.io/Husky.Net/schema.json",
    "tasks": [
       {
+         "name": "test-module",
+         "group": "pre-commit",
+         "command": "pwsh",
+         "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "ByPass",
+            "-Command",
+            "./scripts/test.ps1 -Build; exit $LASTEXITCODE"
+         ],
+         "include": [
+            "src/PowerTools/**",
+            "tests/**/*.ps1",
+            "scripts/build.ps1",
+            "scripts/test.ps1"
+         ],
+         "filteringRule": "staged"
+      },
+      {
          "name": "unstage-manifest",
          "group": "pre-commit",
          "command": "git",
@@ -22,41 +41,55 @@
          ]
       },
       {
-         "name": "build-module",
-         "group": "pre-push",
-         "command": "pwsh",
+         "name": "format-powerprompt",
+         "group": "pre-commit",
+         "command": "dotnet",
          "args": [
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "ByPass",
-            "-File",
-            "./scripts/dev.ps1",
-            "-Version",
-            "0.0.0"
+            "format",
+            "PowerPrompt.slnx",
+            "--include",
+            "${staged}"
          ],
          "include": [
-            "*.ps1",
-            "*.psm1",
-            "*.psd1",
-            "*.ps1xml"
+            "**/*.cs"
          ]
       },
       {
-         "name": "test-module",
-         "group": "pre-push",
-         "command": "pwsh",
+         "name": "test-powerprompt",
+         "group": "pre-commit",
+         "command": "dotnet",
          "args": [
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "ByPass",
-            "-File",
-            "./scripts/test.ps1"
+            "test",
+            "--solution",
+            "PowerPrompt.slnx"
          ],
          "include": [
-            "*.ps1",
-            "*.psm1",
-            "*.psd1",
-            "*.ps1xml"
+            "src/PowerPrompt*/**/*.cs"
+         ],
+         "filteringRule": "staged"
+      },
+      {
+         "name": "check-lock-files",
+         "group": "pre-push",
+         "command": "git",
+         "args": [
+            "diff",
+            "HEAD",
+            "--exit-code",
+            "--stat",
+            "--",
+            "*packages.lock.json"
+         ]
+      },
+      {
+         "name": "restore-locked",
+         "group": "pre-push",
+         "command": "dotnet",
+         "args": [
+            "restore",
+            "PowerPrompt.slnx",
+            "--locked-mode",
+            "--force"
          ]
       }
    ]

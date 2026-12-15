@@ -1,0 +1,21 @@
+<Project>
+
+  <PropertyGroup Label="Analyzers">
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <!-- IDE0130 reads both properties, which only Visual Studio passes to the analyzers on its own -->
+  <ItemGroup Label="Analyzers">
+    <CompilerVisibleProperty Include="RootNamespace" />
+    <CompilerVisibleProperty Include="ProjectDir" />
+  </ItemGroup>
+
+  <PropertyGroup Label="Analyzers" Condition="'$(Configuration)' == 'Release'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <Target Name="CleanRepositoryOutput" AfterTargets="Clean">
+    <RemoveDir Directories="$(RepositoryRoot)artifacts;$(RepositoryRoot)TestResults" />
+  </Target>
+
+</Project>

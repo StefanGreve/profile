@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "ms-vscode.powershell",
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.csdevkit",
+    "editorconfig.editorconfig",
+    "redhat.vscode-xml",
+    "github.vscode-github-actions",
+    "usernamehw.errorlens",
+    "ms-vscode-remote.remote-containers"
+  ]
+}

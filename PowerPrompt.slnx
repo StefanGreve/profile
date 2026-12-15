@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PowerPrompt/PowerPrompt.csproj" />
+    <Project Path="src/PowerPrompt.Tests/PowerPrompt.Tests.csproj" />
+  </Folder>
+</Solution>

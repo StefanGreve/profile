@@ -12,10 +12,11 @@ $ScriptPath = Split-Path -Parent -Path $MyInvocation.MyCommand.Path
 $ProjectRoot = $(Get-Item $([Path]::Join($ScriptPath, ".."))).FullName
 
 if ($Build.IsPresent) {
-    & $([Path]::Join($ProjectRoot, "scripts", "dev.ps1")) -Version $Version
+    Remove-Module -Name $ModuleName -Force -ErrorAction SilentlyContinue
+    & $([Path]::Join($ProjectRoot, "scripts", "build.ps1")) -ModuleName $ModuleName -Version $Version
 }
 
-Import-Module -Name $([Path]::Join($ProjectRoot, "src", "${ModuleName}.psd1")) `
+Import-Module -Name $([Path]::Join($ProjectRoot, "src", $ModuleName, "${ModuleName}.psd1")) `
     -ErrorAction Stop `
     -PassThru
 

@@ -1,0 +1,39 @@
+name: Dev Container
+
+on:
+  push:
+    branches: [ master, dev ]
+    paths: &paths
+      - .devcontainer/**
+      - .config/dotnet-tools.json
+      - .github/workflows/devcontainer.yml
+      - global.json
+      - Makefile
+      - scripts/build.ps1
+      - scripts/test.ps1
+  pull_request:
+    branches: [ master, dev ]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test in the Dev Container
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Repository
+        uses: actions/checkout@v7
+
+      - name: Build the Container and Run the Tests
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: make test

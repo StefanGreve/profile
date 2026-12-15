@@ -2,40 +2,70 @@ using namespace System.IO
 using namespace System.Management.Automation
 using namespace System.Management.Automation.Language
 
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = "Build")]
 param(
-    [Parameter(Mandatory)]
-    [string] $ModuleName,
+    [string] $ModuleName = "PowerTools",
 
-    [Parameter(Mandatory)]
-    [string] $Author,
+    [Parameter(ParameterSetName = "Build")]
+    [string] $Author = "Stefan Greve",
 
-    [Parameter(Mandatory)]
-    [string] $CompanyName,
+    [Parameter(ParameterSetName = "Build")]
+    [string] $CompanyName = "Advanced Systems",
 
-    [Parameter(Mandatory)]
-    [string] $Description,
+    [Parameter(ParameterSetName = "Build")]
+    [string] $Description = "General purpose Cmdlets for all platforms.",
 
-    [Parameter(Mandatory)]
-    [int] $FoundingYear,
+    [Parameter(ParameterSetName = "Build")]
+    [int] $FoundingYear = 2024,
 
-    [hashtable] $PrivateData = @{},
+    [Parameter(ParameterSetName = "Build")]
+    [hashtable] $PrivateData = @{
+        PSData = @{
+            Tags = @("PSEdition_Core", "Windows", "MacOS", "Linux")
+            IconUri = "https://raw.githubusercontent.com/Advanced-Systems/assets/refs/heads/master/logos/png/adv-logo_85x85.png"
+            LicenseUri = "https://github.com/StefanGreve/profile/blob/master/LICENSE.md"
+            ProjectUri = "https://github.com/StefanGreve/profile"
+            ReleaseNotes = "https://github.com/StefanGreve/profile/blob/master/CHANGELOG.md"
+        }
+    },
 
+    [Parameter(ParameterSetName = "Build")]
     [ValidateSet("7.4", "7.5", "7.6", "7.7")]
     [string] $PowerShellVersion = "7.4",
 
     [Parameter(Mandatory)]
-    [string] $Version
+    [string] $Version,
+
+    [Parameter(ParameterSetName = "Build")]
+    [switch] $Install,
+
+    [Parameter(Mandatory, ParameterSetName = "Uninstall")]
+    [switch] $Uninstall
 )
 
 begin {
     $ProjectRoot = Split-Path -Path $PSScriptRoot -Parent
-    Push-Location $([Path]::Join($ProjectRoot, "src"))
+    Push-Location $([Path]::Join($ProjectRoot, "src", $ModuleName))
 
-    $Steps = 4
+    $Steps = $Install.IsPresent ? 4 : 3
     $ManifestPath = "${ModuleName}.psd1"
+
+    $UserModulePath = $IsWindows `
+        ? [Path]::Join([Environment]::GetFolderPath("MyDocuments"), "PowerShell", "Modules") `
+        : [Path]::Join([Environment]::GetFolderPath("LocalApplicationData"), "powershell", "Modules")
+
+    $InstallPath = [Path]::Join($UserModulePath, $ModuleName, $Version)
 }
 process {
+    if ($Uninstall.IsPresent) {
+        if ([Directory]::Exists($InstallPath)) {
+            Remove-Item -LiteralPath $InstallPath -Recurse -Force
+            Write-Host "Removed `"${InstallPath}`"."
+        }
+
+        return
+    }
+
     Write-Host "[1/${Steps}] " -ForegroundColor DarkGray -NoNewline
     Write-Host "Update Manifest"
 
@@ -146,23 +176,18 @@ process {
 
     Import-Module -Name "./${ManifestPath}" -Force -ErrorAction Stop
 
-    Write-Host "[4/${Steps}] " -ForegroundColor DarkGray -NoNewline
-    Write-Host "Run Analyzer"
-    Write-Host
+    if ($Install.IsPresent) {
+        Write-Host "[4/${Steps}] " -ForegroundColor DarkGray -NoNewline
+        Write-Host "Install Module"
 
-    if (!$(Get-Module PSScriptAnalyzer -ListAvailable)) {
-        Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+        if ([Directory]::Exists($InstallPath)) {
+            Remove-Item -LiteralPath $InstallPath -Recurse -Force
+        }
+
+        $null = [Directory]::CreateDirectory($InstallPath)
+        Copy-Item -Path "./*" -Destination $InstallPath -Recurse
+        Write-Host "Installed `"${InstallPath}`"."
     }
-
-    $ScriptAnalyzerArgs = @{
-        Path = "./${ManifestPath}"
-        Severity = "Warning"
-        Recurse = $true
-        ReportSummary = $true
-    }
-
-    Import-Module PSScriptAnalyzer
-    Invoke-ScriptAnalyzer @ScriptAnalyzerArgs
 }
 clean {
     Pop-Location
