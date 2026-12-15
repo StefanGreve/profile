@@ -87,14 +87,18 @@ internal static class PromptRenderer
             // ([gituser@]branch|tag|commit)
             prompt.Append(' ')
                 .Append(Paint(AnsiCodes.Blue, colors))
-                .Append('(')
-                .Append(Paint(AnsiCodes.Cyan, colors))
-                .Append(options.GitUser ? git.UserName : null)
-                .Append(Paint(AnsiCodes.Blue, colors))
-                .Append(Paint(AnsiCodes.BrightBlue, colors))
-                .Append(options.GitUser ? "@" : null)
-                .Append(Paint(AnsiCodes.Blue, colors))
-                .Append(git.Head)
+                .Append('(');
+
+            if (options.GitUser)
+            {
+                prompt.Append(Paint(AnsiCodes.Cyan, colors))
+                    .Append(git.UserName)
+                    .Append(Paint(AnsiCodes.BrightBlue, colors))
+                    .Append('@')
+                    .Append(Paint(AnsiCodes.Blue, colors));
+            }
+
+            prompt.Append(git.Head)
                 .Append(')')
                 .Append(Paint(AnsiCodes.White, colors));
         }

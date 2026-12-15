@@ -108,14 +108,14 @@ public class PromptRendererTests
     #region Git Segment Tests
 
     /// <summary>
-    ///     Verifies that the Git segment carries the colors of the <c>[string]::Format</c> call in <c>profile.ps1</c>,
-    ///     and that it keeps every color sequence when the user name is left out, as that call did.
+    ///     Verifies that the Git segment shows the colors of the <c>[string]::Format</c> call in <c>profile.ps1</c>,
+    ///     and that it writes the color sequences of the user name only when the prompt shows the user name.
     /// </summary>
     [Test]
-    [Arguments(true, "StefanGreve", " \e[34m(\e[36mStefanGreve\e[34m\e[94m@\e[34mmaster)\e[37m")]
-    [Arguments(true, null, " \e[34m(\e[36m\e[34m\e[94m@\e[34mmaster)\e[37m")]
-    [Arguments(false, "StefanGreve", " \e[34m(\e[36m\e[34m\e[94m\e[34mmaster)\e[37m")]
-    public async Task Render_Test_GitSegment_MatchesTheFormerPrompt(bool gitUser, string? userName, string segment)
+    [Arguments(true, "StefanGreve", " \e[34m(\e[36mStefanGreve\e[94m@\e[34mmaster)\e[37m")]
+    [Arguments(true, null, " \e[34m(\e[36m\e[94m@\e[34mmaster)\e[37m")]
+    [Arguments(false, "StefanGreve", " \e[34m(master)\e[37m")]
+    public async Task Render_Test_GitSegment_ColorsOnlyWhatItShows(bool gitUser, string? userName, string segment)
     {
         // Arrange
         var options = new PromptOptions(Directory, Nested: 0, DurationMs: null, gitUser, Timestamp: false, Battery: false);
