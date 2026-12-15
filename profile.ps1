@@ -312,6 +312,14 @@ if ($PowerPromptPath) {
         $LastCommand = Get-History -Count 1
         $Duration = $LastCommand ? $LastCommand.EndExecutionTime - $LastCommand.StartExecutionTime : [TimeSpan]::Zero
 
+        if (![File]::Exists($PowerPromptPath)) {
+            $script:PowerPromptPath = Resolve-PowerPrompt
+
+            if (!$PowerPromptPath) {
+                return "PS> "
+            }
+        }
+
         $StartInfo = [ProcessStartInfo]::new($PowerPromptPath)
         $StartInfo.ArgumentList.Add("--path")
         $StartInfo.ArgumentList.Add($PWD.Path)
