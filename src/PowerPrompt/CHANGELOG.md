@@ -10,7 +10,10 @@
   (`--timestamp`), the battery charge on battery power or while charging (`--battery`) and the active Python virtual
   environment.
 - The Git state is read from the repository files, so a render starts no `git` process. Loose and packed refs,
-  worktrees, submodules and annotated tags in loose objects or packs are supported.
+  worktrees, submodules and annotated tags in loose objects or packs are supported. The Git segment needs a fully
+  qualified path, so a PowerShell provider path such as `HKLM:\SOFTWARE` shows none. `--repository` takes the file
+  system path for the Git lookup, so `--path` can keep the location as the shell shows it, such as `Repo:\` on a
+  PowerShell drive.
 - `NO_COLOR` with a non-empty value and `TERM=dumb` turn off the color sequences.
 
 ### Fixed

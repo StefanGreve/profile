@@ -18,17 +18,27 @@ internal sealed record GitSegment(string Head, string? UserName)
     ///     Reads the segment of the repository that contains a directory.
     /// </summary>
     /// <param name="path">
-    ///     The directory the prompt shows.
+    ///     The directory the prompt shows, as a fully qualified path.
     /// </param>
     /// <param name="withUserName">
     ///     Whether to read <c>user.name</c> as well.
     /// </param>
     /// <returns>
-    ///     The segment, or <see langword="null"/> when the directory is in no repository or the repository cannot be
-    ///     read, so that the prompt leaves the segment out instead of failing.
+    ///     The segment, or <see langword="null"/> when the path is not fully qualified, the directory is in no
+    ///     repository, or the repository cannot be read, so that the prompt leaves the segment out instead of failing.
     /// </returns>
+    /// <remarks>
+    ///     A path that is not fully qualified, such as the <c>HKLM:\SOFTWARE</c> of a PowerShell provider, would
+    ///     resolve against the working directory of the process, which <c>Set-Location</c> does not change, and show
+    ///     an unrelated repository.
+    /// </remarks>
     internal static GitSegment? Read(string path, bool withUserName)
     {
+        if (!Path.IsPathFullyQualified(path))
+        {
+            return null;
+        }
+
         try
         {
             if (GitRepository.Discover(path) is not GitRepository repository)

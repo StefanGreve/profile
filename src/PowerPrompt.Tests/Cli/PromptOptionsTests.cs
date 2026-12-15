@@ -36,10 +36,10 @@ public class PromptOptionsTests
     public async Task CreateCommand_Test_AllOptions_BindTheirValues()
     {
         // Act
-        PromptOptions? options = Bind(["--path", "repos", "--nested", "2", "--duration-ms", "1234", "--git-user", "--timestamp", "--battery"]);
+        PromptOptions? options = Bind(["--path", "repos", "--repository", "C:/repos", "--nested", "2", "--duration-ms", "1234", "--git-user", "--timestamp", "--battery"]);
 
         // Assert
-        await Assert.That(options).IsEqualTo(new PromptOptions("repos", 2, 1234, GitUser: true, Timestamp: true, Battery: true));
+        await Assert.That(options).IsEqualTo(new PromptOptions("repos", 2, 1234, GitUser: true, Timestamp: true, Battery: true) { Repository = "C:/repos" });
     }
 
     #endregion // Binding Tests

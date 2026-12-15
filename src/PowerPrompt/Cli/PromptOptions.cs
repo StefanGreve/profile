@@ -29,6 +29,16 @@ namespace PowerPrompt.Cli;
 internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, bool GitUser, bool Timestamp, bool Battery)
 {
     /// <summary>
+    ///     Gets the file system directory whose repository the Git segment shows, or <see langword="null"/> to look
+    ///     it up from <see cref="Path"/>.
+    /// </summary>
+    /// <remarks>
+    ///     <c>profile.ps1</c> passes the location as the shell shows it in <see cref="Path"/>, such as <c>Repo:\</c> on
+    ///     a PowerShell drive, and its file system path here, so that the name stays as the shell shows it.
+    /// </remarks>
+    internal string? Repository { get; init; }
+
+    /// <summary>
     ///     Creates the command line of the tool.
     /// </summary>
     /// <param name="action">
@@ -43,6 +53,11 @@ internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, 
         {
             Description = "Directory whose name the prompt shows.",
             DefaultValueFactory = static _ => Environment.CurrentDirectory,
+        };
+
+        var repository = new Option<string?>("--repository")
+        {
+            Description = "File system directory whose repository the Git segment shows. Defaults to --path.",
         };
 
         var nested = new Option<int>("--nested")
@@ -76,6 +91,7 @@ internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, 
         var command = new RootCommand("Renders the prompt of profile.ps1.")
         {
             path,
+            repository,
             nested,
             durationMs,
             gitUser,
@@ -89,7 +105,10 @@ internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, 
             parseResult.GetValue(durationMs),
             parseResult.GetValue(gitUser),
             parseResult.GetValue(timestamp),
-            parseResult.GetValue(battery))));
+            parseResult.GetValue(battery))
+        {
+            Repository = parseResult.GetValue(repository),
+        }));
 
         return command;
     }

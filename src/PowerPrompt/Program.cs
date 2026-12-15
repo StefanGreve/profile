@@ -27,7 +27,7 @@ internal static class Program
         return PromptOptions
             .CreateCommand(static options =>
             {
-                var git = GitSegment.Read(options.Path, options.GitUser);
+                var git = GitSegment.Read(options.Repository ?? options.Path, options.GitUser);
                 Write(PromptRenderer.Render(options, PromptContext.Read(options.Battery), git));
                 return 0;
             })

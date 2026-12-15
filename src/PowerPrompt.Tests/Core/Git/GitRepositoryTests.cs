@@ -418,6 +418,24 @@ public class GitRepositoryTests
         await Assert.That(segment).IsEqualTo(new GitSegment("feature", null));
     }
 
+    /// <summary>
+    ///     Verifies that a path that is not fully qualified, such as the path of a PowerShell provider, has no segment
+    ///     instead of the segment of the repository around the working directory of the process.
+    /// </summary>
+    [Test]
+    [Arguments(@"HKLM:\SOFTWARE")]
+    [Arguments(@"Repo:\src")]
+    [Arguments(@"Microsoft.PowerShell.Core\FileSystem::\\server\share\src")]
+    [Arguments("src")]
+    public async Task GitSegmentRead_Test_RelativePath_ReturnsNull(string path)
+    {
+        // Act
+        var segment = GitSegment.Read(path, withUserName: false);
+
+        // Assert
+        await Assert.That(segment).IsNull();
+    }
+
     #endregion // GitSegment Tests
 
     #region Helpers

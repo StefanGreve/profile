@@ -315,6 +315,12 @@ if ($PowerPromptPath) {
         $StartInfo = [ProcessStartInfo]::new($PowerPromptPath)
         $StartInfo.ArgumentList.Add("--path")
         $StartInfo.ArgumentList.Add($PWD.Path)
+
+        if ($PWD.Provider.Name -eq "FileSystem") {
+            $StartInfo.ArgumentList.Add("--repository")
+            $StartInfo.ArgumentList.Add($PWD.ProviderPath)
+        }
+
         $StartInfo.ArgumentList.Add("--nested")
         $StartInfo.ArgumentList.Add($NestedPromptLevel)
         $StartInfo.ArgumentList.Add("--duration-ms")
