@@ -8,9 +8,15 @@ namespace PowerPrompt.Cli;
 /// <summary>
 ///     The facts about the calling process that the prompt shows.
 /// </summary>
-/// <param name="UserName"></param>
-/// <param name="MachineName"></param>
-/// <param name="IsPrivileged"></param>
+/// <param name="UserName">
+///     The name of the user that runs the session.
+/// </param>
+/// <param name="MachineName">
+///     The name of the computer.
+/// </param>
+/// <param name="IsPrivileged">
+///     Indicates whether the session runs elevated, which turns the marker into <c>#</c>.
+/// </param>
 /// <param name="UseColors">
 ///     Whether the prompt carries color sequences, as <see cref="SupportsColors"/> decides.
 /// </param>
