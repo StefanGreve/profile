@@ -18,13 +18,14 @@ namespace PowerPrompt.Cli;
 ///     The duration of the last command in milliseconds, or <see langword="null"/> to leave the segment out.
 /// </param>
 /// <param name="GitUser">
-///     Whether the Git segment shows <c>user.name</c> and <c>@</c> before the head.
+///     Indicates whether the Git segment shows <c>user.name</c> and <c>@</c> before the head.
 /// </param>
 /// <param name="Timestamp">
-///     Whether the prompt shows the current time after the duration.
+///     Indicates whether the prompt shows the current time after the duration.
 /// </param>
 /// <param name="Battery">
-///     Whether the prompt shows the battery charge while the device runs on battery power or the battery is charging.
+///     Indicates whether the prompt shows the battery charge while the device runs on battery power or the battery
+///     is charging.
 /// </param>
 internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, bool GitUser, bool Timestamp, bool Battery)
 {

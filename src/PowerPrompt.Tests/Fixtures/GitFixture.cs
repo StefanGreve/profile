@@ -127,7 +127,7 @@ internal sealed class GitFixture : IDisposable
     ///     not verify them.
     /// </summary>
     /// <param name="largeOffsets">
-    ///     Whether the index stores every offset in its table of 64-bit offsets.
+    ///     Indicates whether the index stores every offset in its table of 64-bit offsets.
     /// </param>
     /// <param name="entries">
     ///     The objects, with their numeric pack type and their content.

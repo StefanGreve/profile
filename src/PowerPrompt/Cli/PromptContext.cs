@@ -18,7 +18,7 @@ namespace PowerPrompt.Cli;
 ///     Indicates whether the session runs elevated, which turns the marker into <c>#</c>.
 /// </param>
 /// <param name="UseColors">
-///     Whether the prompt carries color sequences, as <see cref="SupportsColors"/> decides.
+///     Indicates whether the prompt carries color sequences, as <see cref="SupportsColors"/> decides.
 /// </param>
 internal sealed record PromptContext(string UserName, string MachineName, bool IsPrivileged, bool UseColors)
 {
@@ -42,7 +42,7 @@ internal sealed record PromptContext(string UserName, string MachineName, bool I
     ///     Reads the context of the current process.
     /// </summary>
     /// <param name="withBattery">
-    ///     Whether to read the battery as well, which the prompt shows only on request.
+    ///     Indicates whether to read the battery as well, which the prompt shows only on request.
     /// </param>
     /// <returns>
     ///     The context.

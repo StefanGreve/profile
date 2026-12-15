@@ -84,10 +84,10 @@ internal static class BatteryStatus
     ///     Interprets the internal battery that macOS reports.
     /// </summary>
     /// <param name="onBattery">
-    ///     Whether the battery powers the device, as <c>IOPSGetProvidingPowerSourceType</c> reports it.
+    ///     Indicates whether the battery powers the device, as <c>IOPSGetProvidingPowerSourceType</c> reports it.
     /// </param>
     /// <param name="charging">
-    ///     Whether the battery is charging, from its <c>Is Charging</c> key.
+    ///     Indicates whether the battery is charging, from its <c>Is Charging</c> key.
     /// </param>
     /// <param name="currentCapacity">
     ///     The capacity left, from its <c>Current Capacity</c> key.

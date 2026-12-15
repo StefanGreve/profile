@@ -18,8 +18,8 @@ internal static class TagObject
     ///     The inflated object.
     /// </param>
     /// <param name="withHeader">
-    ///     Whether the content starts with the <c>tag &lt;size&gt;</c> header of a loose object, which a pack leaves
-    ///     out.
+    ///     Indicates whether the content starts with the <c>tag &lt;size&gt;</c> header of a loose object, which a pack
+    ///     leaves out.
     /// </param>
     /// <returns>
     ///     The name of the object the tag points at, or <see langword="null"/> when the content is no tag object.

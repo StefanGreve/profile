@@ -21,7 +21,7 @@ internal sealed record GitSegment(string Head, string? UserName)
     ///     The directory the prompt shows, as a fully qualified path.
     /// </param>
     /// <param name="withUserName">
-    ///     Whether to read <c>user.name</c> as well.
+    ///     Indicates whether to read <c>user.name</c> as well.
     /// </param>
     /// <returns>
     ///     The segment, or <see langword="null"/> when the path is not fully qualified, the directory is in no

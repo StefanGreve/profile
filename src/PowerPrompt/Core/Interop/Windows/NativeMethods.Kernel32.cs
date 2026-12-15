@@ -61,7 +61,7 @@ internal static partial class NativeMethods
         internal byte BatteryLifePercent;
 
         /// <summary>
-        ///     Whether battery saver is on.
+        ///     Indicates whether battery saver is on.
         /// </summary>
         internal byte SystemStatusFlag;
 
