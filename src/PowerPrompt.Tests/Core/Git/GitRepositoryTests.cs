@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -431,6 +432,47 @@ public class GitRepositoryTests
     {
         // Act
         var segment = GitSegment.Read(path, withUserName: false);
+
+        // Assert
+        await Assert.That(segment).IsNull();
+    }
+
+    /// <summary>
+    ///     Verifies that a path the file system rejects has no segment instead of failing.
+    /// </summary>
+    [Test]
+    public async Task GitSegmentRead_Test_InvalidPath_ReturnsNull()
+    {
+        // Arrange
+        string path = Path.Join(Path.GetTempPath(), "repository\0name");
+
+        // Act
+        var segment = GitSegment.Read(path, withUserName: false);
+
+        // Assert
+        await Assert.That(segment).IsNull();
+    }
+
+    /// <summary>
+    ///     Verifies that a pack index with a 64-bit offset beyond any file has no segment instead of failing.
+    /// </summary>
+    [Test]
+    public async Task GitSegmentRead_Test_CorruptPackOffset_ReturnsNull()
+    {
+        // Arrange
+        using GitFixture fixture = GitFixture.Create()
+            .WithHead("ref: refs/heads/master")
+            .WithReference("refs/heads/master", Commit)
+            .WithReference("refs/tags/v1.0.0", TagName)
+            .WithPack(largeOffsets: true, (Commit, CommitType, "tree 0000000000000000000000000000000000000000\n"), (TagName, TagType, TagBody(Commit)));
+
+        string index = Path.Join(fixture.GitDirectory, "objects", "pack", "pack-fixture.idx");
+        byte[] content = File.ReadAllBytes(index);
+        content.AsSpan(content.Length - 40 - (2 * sizeof(ulong)), 2 * sizeof(ulong)).Fill(0xFF);
+        File.WriteAllBytes(index, content);
+
+        // Act
+        var segment = GitSegment.Read(fixture.WorkTree, withUserName: false);
 
         // Assert
         await Assert.That(segment).IsNull();

@@ -64,6 +64,10 @@ internal sealed record GitSegment(string Head, string? UserName)
         {
             return null;
         }
+        catch (ArgumentException)
+        {
+            return null;
+        }
     }
 
     #region Helpers
