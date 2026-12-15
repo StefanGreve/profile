@@ -299,69 +299,69 @@ function Resolve-PowerPrompt {
 
 $PowerPromptPath = Resolve-PowerPrompt
 
-if ($PowerPromptPath) {
-    function prompt {
-        $WindowTitle = $PWD.Path.Replace($HOME, "~", [StringComparison]::OrdinalIgnoreCase)
-
-        if ($IsWindows) {
-            $WindowTitle = $WindowTitle.Replace([Environment]::SystemDirectory, "#", [StringComparison]::OrdinalIgnoreCase)
-        }
-
-        $Host.UI.RawUI.WindowTitle = $WindowTitle
-
-        $LastCommand = Get-History -Count 1
-        $Duration = $LastCommand ? $LastCommand.EndExecutionTime - $LastCommand.StartExecutionTime : [TimeSpan]::Zero
-
-        if (![File]::Exists($PowerPromptPath)) {
-            $script:PowerPromptPath = Resolve-PowerPrompt
-
-            if (!$PowerPromptPath) {
-                return "PS> "
-            }
-        }
-
-        $StartInfo = [ProcessStartInfo]::new($PowerPromptPath)
-        $StartInfo.ArgumentList.Add("--path")
-        $StartInfo.ArgumentList.Add($PWD.Path)
-
-        if ($PWD.Provider.Name -eq "FileSystem") {
-            $StartInfo.ArgumentList.Add("--repository")
-            $StartInfo.ArgumentList.Add($PWD.ProviderPath)
-        }
-
-        $StartInfo.ArgumentList.Add("--nested")
-        $StartInfo.ArgumentList.Add($NestedPromptLevel)
-        $StartInfo.ArgumentList.Add("--duration-ms")
-        $StartInfo.ArgumentList.Add([long][Math]::Floor($Duration.TotalMilliseconds))
-
-        if ($ProfileConfigFile.Prompt.EnableGitUserName -eq $true) {
-            $StartInfo.ArgumentList.Add("--git-user")
-        }
-
-        if ($ProfileConfigFile.Prompt.EnableTimestamp -eq $true) {
-            $StartInfo.ArgumentList.Add("--timestamp")
-        }
-
-        if ($ProfileConfigFile.Prompt.EnableBatteryStatus -eq $true) {
-            $StartInfo.ArgumentList.Add("--battery")
-        }
-
-        $StartInfo.RedirectStandardOutput = $true
-        $StartInfo.StandardOutputEncoding = [UTF8Encoding]::new($false)
-
-        $Process = [Process]::Start($StartInfo)
-
-        try {
-            $Text = $Process.StandardOutput.ReadToEnd()
-            $Process.WaitForExit()
-        } finally {
-            $Process.Dispose()
-        }
-
-        return $Text ? $Text : "PS> "
-    }
-} else {
+if (!$PowerPromptPath) {
     Write-Warning "PowerPrompt is not installed; run `"dotnet tool install --global PowerPrompt`" for the prompt."
+}
+
+function prompt {
+    $WindowTitle = $PWD.Path.Replace($HOME, "~", [StringComparison]::OrdinalIgnoreCase)
+
+    if ($IsWindows) {
+        $WindowTitle = $WindowTitle.Replace([Environment]::SystemDirectory, "#", [StringComparison]::OrdinalIgnoreCase)
+    }
+
+    $Host.UI.RawUI.WindowTitle = $WindowTitle
+
+    $LastCommand = Get-History -Count 1
+    $Duration = $LastCommand ? $LastCommand.EndExecutionTime - $LastCommand.StartExecutionTime : [TimeSpan]::Zero
+
+    if (!$PowerPromptPath -or ![File]::Exists($PowerPromptPath)) {
+        $script:PowerPromptPath = Resolve-PowerPrompt
+
+        if (!$PowerPromptPath) {
+            return "PS> "
+        }
+    }
+
+    $StartInfo = [ProcessStartInfo]::new($PowerPromptPath)
+    $StartInfo.ArgumentList.Add("--path")
+    $StartInfo.ArgumentList.Add($PWD.Path)
+
+    if ($PWD.Provider.Name -eq "FileSystem") {
+        $StartInfo.ArgumentList.Add("--repository")
+        $StartInfo.ArgumentList.Add($PWD.ProviderPath)
+    }
+
+    $StartInfo.ArgumentList.Add("--nested")
+    $StartInfo.ArgumentList.Add($NestedPromptLevel)
+    $StartInfo.ArgumentList.Add("--duration-ms")
+    $StartInfo.ArgumentList.Add([long][Math]::Floor($Duration.TotalMilliseconds))
+
+    if ($ProfileConfigFile.Prompt.EnableGitUserName -eq $true) {
+        $StartInfo.ArgumentList.Add("--git-user")
+    }
+
+    if ($ProfileConfigFile.Prompt.EnableTimestamp -eq $true) {
+        $StartInfo.ArgumentList.Add("--timestamp")
+    }
+
+    if ($ProfileConfigFile.Prompt.EnableBatteryStatus -eq $true) {
+        $StartInfo.ArgumentList.Add("--battery")
+    }
+
+    $StartInfo.RedirectStandardOutput = $true
+    $StartInfo.StandardOutputEncoding = [UTF8Encoding]::new($false)
+
+    $Process = [Process]::Start($StartInfo)
+
+    try {
+        $Text = $Process.StandardOutput.ReadToEnd()
+        $Process.WaitForExit()
+    } finally {
+        $Process.Dispose()
+    }
+
+    return $Text ? $Text : "PS> "
 }
 
 #endregion
