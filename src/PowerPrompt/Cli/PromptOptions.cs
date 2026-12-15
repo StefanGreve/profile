@@ -27,18 +27,21 @@ namespace PowerPrompt.Cli;
 ///     Indicates whether the prompt shows the battery charge while the device runs on battery power or the battery
 ///     is charging.
 /// </param>
-internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, bool GitUser, bool Timestamp, bool Battery)
+/// <param name="Repository">
+///     The file system directory whose repository the Git segment shows, or <see langword="null"/> to look it up from
+///     <paramref name="Path"/>. <c>profile.ps1</c> passes the location as the shell shows it in
+///     <paramref name="Path"/>, such as <c>Repo:\</c> on a PowerShell drive, and its file system path here, so that
+///     the name stays as the shell shows it.
+/// </param>
+internal sealed record PromptOptions(
+    string Path,
+    int Nested,
+    long? DurationMs,
+    bool GitUser,
+    bool Timestamp,
+    bool Battery,
+    string? Repository = null)
 {
-    /// <summary>
-    ///     Gets the file system directory whose repository the Git segment shows, or <see langword="null"/> to look
-    ///     it up from <see cref="Path"/>.
-    /// </summary>
-    /// <remarks>
-    ///     <c>profile.ps1</c> passes the location as the shell shows it in <see cref="Path"/>, such as <c>Repo:\</c> on
-    ///     a PowerShell drive, and its file system path here, so that the name stays as the shell shows it.
-    /// </remarks>
-    internal string? Repository { get; init; }
-
     /// <summary>
     ///     Creates the command line of the tool.
     /// </summary>
@@ -106,10 +109,8 @@ internal sealed record PromptOptions(string Path, int Nested, long? DurationMs, 
             parseResult.GetValue(durationMs),
             parseResult.GetValue(gitUser),
             parseResult.GetValue(timestamp),
-            parseResult.GetValue(battery))
-        {
-            Repository = parseResult.GetValue(repository),
-        }));
+            parseResult.GetValue(battery),
+            parseResult.GetValue(repository))));
 
         return command;
     }
