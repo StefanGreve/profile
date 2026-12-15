@@ -34,9 +34,6 @@ endif
 # Without SHELL, make on Windows runs recipes with any sh.exe on PATH, such as Git's.
 ifeq ($(PLATFORM),win)
 SHELL := cmd.exe
-DELETE_PACKAGES = if exist artifacts\nupkg del /q artifacts\nupkg\PowerPrompt*.nupkg
-else
-DELETE_PACKAGES = rm -f artifacts/nupkg/PowerPrompt*.nupkg
 endif
 
 # Native AOT cannot cross-compile between operating systems, so the host decides the runtime.
@@ -108,8 +105,7 @@ test-powertools: build-powertools
 	$(PWSH) scripts/test.ps1 -Version $(version)
 
 install-powerprompt:
-	: the pointer package and the one for RID, with no leftover version beside them
-	$(DELETE_PACKAGES)
+	: the pointer package and the one for RID
 	dotnet pack $(POWERPROMPT_PROJECT) --configuration Release -p:Version=$(POWERPROMPT_DEV_VERSION)
 	dotnet pack $(POWERPROMPT_PROJECT) --configuration Release --runtime $(RID) -p:Version=$(POWERPROMPT_DEV_VERSION)
 
@@ -127,7 +123,6 @@ lint:
 clean:
 	dotnet clean $(SOLUTION)
 	dotnet clean $(SOLUTION) --configuration Release
-	$(DELETE_PACKAGES)
 	$(PWSH) scripts/build.ps1 -Version $(POWERTOOLS_DEV_VERSION) -Uninstall
 
 $(COMPONENTS) all:
