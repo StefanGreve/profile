@@ -18,14 +18,14 @@ on the PowerShell Gallery and on NuGet.
 
 ## Setup
 
-Run [`install.ps1`](./install.ps1) as _administrator_ to download `profile.ps1`,
+Run [`install.ps1`](./scripts/install.ps1) as _administrator_ to download `profile.ps1`,
 symlink it to your selected `$PROFILE`, install the `PowerTools` module (which
 provides the remaining scripts), and install or update
 [`PowerPrompt`](./src/PowerPrompt), the Native AOT .NET tool that renders the
 command prompt. The installer requires the .NET 10 SDK or later:
 
 ```powershell
-irm "https://raw.githubusercontent.com/StefanGreve/profile/master/install.ps1" | iex
+irm "https://raw.githubusercontent.com/StefanGreve/profile/master/scripts/install.ps1" | iex
 ```
 
 > [!IMPORTANT]
