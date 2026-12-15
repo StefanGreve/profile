@@ -1,4 +1,4 @@
-name: Publish Module
+name: PowerTools
 
 on:
   workflow_dispatch:

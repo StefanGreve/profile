@@ -2,7 +2,7 @@
 
 [![Unit Test](https://github.com/StefanGreve/profile/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/unit-tests.yml)
 [![PowerPrompt](https://github.com/StefanGreve/profile/actions/workflows/powerprompt.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/powerprompt.yml)
-[![Publish Module](https://github.com/StefanGreve/profile/actions/workflows/publish-module.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/publish-module.yml)
+[![PowerTools](https://github.com/StefanGreve/profile/actions/workflows/powertools.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/powertools.yml)
 ![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/powertools?label=PSGallery%20Version)
 ![PowerShell Version](https://img.shields.io/badge/PowerShell_Version-7.4-blue)
 ![GitHub License](https://img.shields.io/github/license/stefangreve/profile)
@@ -181,7 +181,7 @@ See also
 for editing `ps1xml` files.
 
 New releases of `PowerTools` are published to the PowerShell Gallery by the
-`Publish Module` GitHub Actions workflow, which takes the version number as an
+`PowerTools` GitHub Actions workflow, which takes the version number as an
 input.
 
 New releases of `PowerPrompt` are published to nuget.org by the `PowerPrompt`
