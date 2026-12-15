@@ -40,8 +40,6 @@ if ($ProfileConfigFile.EnableClassicProgressbar -eq $true) {
     $Host.PrivateData.ProgressForegroundColor = "Yellow"
 }
 
-$global:IsAdmin = [Environment]::IsPrivilegedProcess
-
 if ($IsWindows) {
     $global:Natural = { [Regex]::Replace($_.Name, "\d+", { $Args[0].Value.PadLeft(20) }) }
 }
