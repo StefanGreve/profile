@@ -9,3 +9,6 @@ TestResults/
 !.vscode/launch.json
 !.vscode/extensions.json
 *.code-workspace
+
+# Gelyn output of the documentation
+_docs/

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://stefangreve.github.io/gelyn/schema.json",
+  "Title": "PowerShell Profile",
+  "Language": "en",
+  "Author": "Stefan Greve",
+  "Description": "A PowerShell profile with the PowerTools module and PowerPrompt, the tool that renders its prompt.",
+  "EnableSitemap": true,
+  "EnableLlmsTxt": true,
+  "FooterLinks": [
+    {
+      "Label": "GitHub",
+      "Url": "https://github.com/StefanGreve/profile"
+    },
+    {
+      "Label": "PowerShell Gallery",
+      "Url": "https://www.powershellgallery.com/packages/PowerTools"
+    },
+    {
+      "Label": "nuget.org",
+      "Url": "https://www.nuget.org/packages/PowerPrompt"
+    }
+  ],
+  "ContentDirectory": "docs",
+  "OutputDirectory": "_docs",
+  "ExcludePatterns": [
+    ".DS_Store",
+    "*.html",
+    "gelyn.json"
+  ]
+}

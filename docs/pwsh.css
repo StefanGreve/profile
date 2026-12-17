@@ -1,0 +1,548 @@
+/* pwsh: the console look of the PowerShell Profile docs, with a tab bar after Windows Terminal. */
+
+:root {
+    color-scheme: dark;
+    --ground: #012456;
+    --bar: #00132e;
+    --surface: #00183d;
+    --menu: #0b1f45;
+    --ink: #eeedf0;
+    --muted: #b3bfd9;
+    --dim: #8a9bbf;
+    --link: #8fb4ff;
+    --prompt: #b49cff;
+    --string: #d2b8ff;
+    --keyword: #ffe28a;
+    --code: #9fe3cf;
+    --rule: rgba(238, 237, 240, 0.16);
+    --hover: rgba(238, 237, 240, 0.08);
+    --mono: "Cascadia Code", "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scrollbar-color: color-mix(in oklab, var(--ink) 30%, transparent) transparent;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+}
+
+a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+        color: #ffffff;
+    }
+}
+
+/* tab bar */
+
+body > header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bar);
+    padding: 8px 10px 0;
+}
+
+body > header > nav {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    font-family: var(--ui);
+    font-size: 13px;
+
+    & > ul {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    & > ul > li {
+        flex: none;
+        display: flex;
+        align-items: center;
+        height: 36px;
+        border-radius: 8px 8px 0 0;
+
+        &:hover {
+            background: var(--hover);
+        }
+
+        &:has(> a[aria-current="page"]) {
+            background: var(--ground);
+        }
+
+        &.dragging {
+            opacity: 0.5;
+        }
+
+        &[data-drop="before"] {
+            box-shadow: inset 2px 0 0 var(--prompt);
+        }
+
+        &[data-drop="after"] {
+            box-shadow: inset -2px 0 0 var(--prompt);
+        }
+    }
+
+    & > ul > li > a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        height: 100%;
+        min-width: 9.5rem;
+        max-width: 15rem;
+        padding: 0 14px;
+        color: var(--muted);
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        &::before {
+            content: "";
+            flex: none;
+            width: 16px;
+            height: 16px;
+            background: url("pwsh-icon.png") center / contain no-repeat;
+        }
+
+        &[aria-current="page"] {
+            color: #ffffff;
+        }
+    }
+
+    & > ul > li:has(> .tab-close) > a {
+        padding-right: 4px;
+    }
+}
+
+.tab-close,
+.tab-new {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &[aria-expanded="true"] {
+        background: rgba(238, 237, 240, 0.12);
+        color: #ffffff;
+    }
+
+    &:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+
+    & svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+}
+
+.tab-close {
+    width: 24px;
+    height: 24px;
+    margin-right: 6px;
+    border-radius: 4px;
+
+    & svg {
+        width: 12px;
+        height: 12px;
+    }
+}
+
+.tab-new {
+    width: 40px;
+    height: 32px;
+    margin: 0 0 3px 2px;
+    border-radius: 6px;
+}
+
+.tab-menu {
+    position: fixed;
+    z-index: 20;
+    min-width: 14rem;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--menu);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    font-family: var(--ui);
+    font-size: 14px;
+
+    & a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: 6px;
+        color: #e3e9f7;
+        text-decoration: none;
+
+        &::before {
+            content: "";
+            flex: none;
+            width: 16px;
+            height: 16px;
+            background: url("pwsh-icon.png") center / contain no-repeat;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background: var(--hover);
+            outline: none;
+        }
+    }
+}
+
+/* page */
+
+main {
+    max-width: 96ch;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+}
+
+h1,
+h2,
+h3 {
+    color: #ffffff;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+h1 {
+    margin: 0 0 20px;
+    font-size: 30px;
+
+    &::before {
+        content: "PS> " / "";
+        color: var(--prompt);
+    }
+}
+
+h2 {
+    margin: 2em 0 0.5em;
+    font-size: 19px;
+
+    &::before {
+        content: "# " / "";
+        color: var(--prompt);
+    }
+}
+
+h3 {
+    margin: 1.6em 0 0.4em;
+    font-size: 16px;
+
+    &::before {
+        content: "## " / "";
+        color: var(--prompt);
+    }
+}
+
+/* heading anchors, which pwsh.js puts in place of the "#" drawn above */
+
+:is(h2, h3, h4, h5, h6)[id] {
+    scroll-margin-top: 4rem;
+}
+
+:is(h2, h3, h4, h5, h6):has(> a.heading-anchor)::before {
+    content: none;
+}
+
+a.heading-anchor {
+    color: var(--prompt);
+    text-decoration: none;
+    border-radius: 3px;
+
+    &:hover,
+    &:focus-visible {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    &[data-copied] {
+        color: #9fe3cf;
+    }
+}
+
+:is(h2, h3, h4, h5, h6):has(> a.heading-anchor[data-copied])::after {
+    content: "  # link copied";
+    white-space: pre;
+    color: var(--dim);
+    font-size: 0.8em;
+    font-weight: 400;
+}
+
+p {
+    margin: 0 0 1em;
+}
+
+main ul {
+    padding-left: 2ch;
+    list-style: none;
+
+    & > li::before {
+        content: "* " / "";
+        margin-left: -2ch;
+        color: var(--dim);
+    }
+}
+
+main ol {
+    padding-left: 0;
+    list-style: none;
+    counter-reset: step;
+
+    & > li {
+        counter-increment: step;
+
+        &::before {
+            content: "[" counter(step) "] " / "";
+            color: var(--prompt);
+        }
+    }
+}
+
+main li + li {
+    margin-top: 4px;
+}
+
+nav.toc {
+    margin-bottom: 36px;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    font-size: 14px;
+
+    & ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    & ol ol {
+        padding-left: 2ch;
+    }
+
+    & li::before {
+        content: "-a---  " / "";
+        white-space: pre;
+        color: var(--dim);
+    }
+
+    & li + li {
+        margin-top: 2px;
+    }
+}
+
+code {
+    color: var(--code);
+    font-family: inherit;
+}
+
+a code {
+    color: inherit;
+}
+
+pre {
+    margin: 0 0 1em;
+    padding: 14px 18px;
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.6;
+
+    & code {
+        color: var(--ink);
+    }
+}
+
+main table {
+    display: block;
+    max-width: 100%;
+    margin: 0 0 1em -3ch;
+    overflow-x: auto;
+    border-collapse: separate;
+    border-spacing: 3ch 0;
+    font-size: 14px;
+
+    & th {
+        padding: 0;
+        border-bottom: 1px dashed var(--dim);
+        color: var(--muted);
+        font-weight: 400;
+        text-align: left;
+    }
+
+    & td {
+        padding: 6px 0 0;
+        vertical-align: top;
+    }
+}
+
+.markdown-alert {
+    margin: 0 0 1em;
+
+    & > p {
+        display: inline;
+    }
+
+    & > .markdown-alert-title {
+        font-weight: 700;
+        text-transform: uppercase;
+
+        &::after {
+            content: ": ";
+        }
+
+        & svg {
+            display: none;
+        }
+    }
+}
+
+.markdown-alert-note,
+.markdown-alert-important {
+    color: var(--string);
+}
+
+.markdown-alert-tip {
+    color: #9fe3cf;
+}
+
+.markdown-alert-warning,
+.markdown-alert-caution {
+    color: var(--keyword);
+}
+
+/* footer, laid out as in the modern theme */
+
+hr {
+    margin: 0;
+    border: none;
+    border-top: 1px solid var(--rule);
+}
+
+body > footer {
+    display: grid;
+    justify-items: center;
+    row-gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+
+    & > ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        & > li + li::before {
+            content: "\00B7" / "";
+            margin-inline: 0.6em;
+            color: var(--dim);
+        }
+    }
+
+    & a {
+        color: var(--ink);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--prompt);
+        }
+    }
+
+    & > span {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 40rem) {
+    body {
+        font-size: 14px;
+    }
+
+    main {
+        padding: 24px 16px 40px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    h2 {
+        font-size: 17px;
+    }
+
+    body > header {
+        padding: 6px 6px 0;
+    }
+
+    body > header > nav > ul > li {
+        height: 40px;
+    }
+
+    body > header > nav > ul > li > a {
+        min-width: 0;
+    }
+
+    body > footer {
+        font-size: 12px;
+    }
+}
