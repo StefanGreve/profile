@@ -28,11 +28,8 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6
 
-      # master carries no release tag, so version names the release whose binary the action installs.
       - name: Set up Gelyn
-        uses: StefanGreve/gelyn@master
-        with:
-          version: 0.1.0-preview.1
+        uses: StefanGreve/gelyn@v0.1.0-preview.2
 
       - name: Render the Documentation
         env:
