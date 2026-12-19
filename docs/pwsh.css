@@ -397,7 +397,6 @@ pre {
 
 main table {
     display: block;
-    max-width: 100%;
     margin: 0 0 1em -3ch;
     overflow-x: auto;
     border-collapse: separate;

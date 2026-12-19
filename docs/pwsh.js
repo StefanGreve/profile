@@ -53,17 +53,32 @@
             return marked;
         });
 
-    const open = readOpen() ?? (wide ? pages.map((page) => page.href) : []);
+    const scrollStrip = () => {
+        if (takeAlignEnd()) {
+            alignEnd();
+            return;
+        }
 
-    if (current && !open.includes(current)) {
-        open.push(current);
-    }
+        list.querySelector('li:has(> a[aria-current="page"])')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    };
 
-    if (open.length === 0) {
-        open.push(pages[0].href);
-    }
+    let open;
 
-    saveOpen();
+    const syncOpen = (fallback) => {
+        open = readOpen() ?? fallback;
+
+        if (current && !open.includes(current)) {
+            open.push(current);
+        }
+
+        if (open.length === 0) {
+            open.push(pages[0].href);
+        }
+
+        saveOpen();
+    };
+
+    syncOpen(wide ? pages.map((page) => page.href) : []);
 
     const icon = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 
@@ -71,7 +86,6 @@
     newButton.type = "button";
     newButton.className = "tab-new";
     newButton.setAttribute("aria-label", "Open a page");
-    newButton.setAttribute("aria-haspopup", "true");
     newButton.setAttribute("aria-expanded", "false");
     newButton.setAttribute("aria-controls", "tab-menu");
     newButton.innerHTML = icon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>');
@@ -85,11 +99,12 @@
     document.body.append(menu);
 
     const closeTab = (href) => {
-        if (open.length < 2) {
+        const index = open.indexOf(href);
+
+        if (index < 0 || open.length < 2) {
             return;
         }
 
-        const index = open.indexOf(href);
         open.splice(index, 1);
         saveOpen();
 
@@ -260,12 +275,16 @@
     });
 
     render();
+    scrollStrip();
 
-    if (takeAlignEnd()) {
-        alignEnd();
-    } else {
-        list.querySelector('li:has(> a[aria-current="page"])')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
+    addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            syncOpen(open);
+            setMenu(false);
+            render();
+            scrollStrip();
+        }
+    });
 })();
 
 // Turns the "#" before every section heading into a link to that heading, which also copies its absolute URL.
