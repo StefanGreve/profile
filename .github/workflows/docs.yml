@@ -39,6 +39,15 @@ jobs:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: gelyn build --config ./docs/gelyn.json --base-url "$BASE_URL"
 
+      - name: Minify the Stylesheets and Scripts
+        run: |
+          npx --yes esbuild@0.28.2 \
+            --minify \
+            --allow-overwrite \
+            --outbase=_docs \
+            --outdir=_docs \
+            $(find _docs -type f \( -name '*.css' -o -name '*.js' \))
+
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v5
         with:
