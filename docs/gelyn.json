@@ -12,11 +12,11 @@
       "Url": "https://github.com/StefanGreve/profile"
     },
     {
-      "Label": "PowerShell Gallery",
+      "Label": "PowerTools",
       "Url": "https://www.powershellgallery.com/packages/PowerTools"
     },
     {
-      "Label": "nuget.org",
+      "Label": "PowerPrompt",
       "Url": "https://www.nuget.org/packages/PowerPrompt"
     }
   ],
