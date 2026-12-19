@@ -18,52 +18,42 @@
         title: link.textContent.trim(),
     }));
     const byHref = new Map(pages.map((page) => [page.href, page]));
-    const current = list.querySelector('a[aria-current="page"]')?.getAttribute("href") ?? null;
-    const wide = matchMedia("(min-width: 40.0625rem)").matches;
+    const current = list.querySelector('a[aria-current="page"]')?.getAttribute("href");
+    const wide = matchMedia("(width > 40rem)").matches;
     const canDrag = matchMedia("(pointer: fine)").matches;
     let dragged = null;
 
-    const readOpen = () => {
+    // Without storage the tabs still work on this page, they just don't carry over.
+    const tryStorage = (action) => {
         try {
-            const stored = JSON.parse(sessionStorage.getItem(storageKey));
-            return Array.isArray(stored) ? stored.filter((href) => byHref.has(href)) : null;
+            return action();
         } catch {
             return null;
         }
     };
 
-    const saveOpen = () => {
-        try {
-            sessionStorage.setItem(storageKey, JSON.stringify(open));
-        } catch {
-            // Without storage the tabs still work on this page, they just don't carry over.
-        }
+    const readOpen = () => {
+        const stored = tryStorage(() => JSON.parse(sessionStorage.getItem(storageKey)));
+        return Array.isArray(stored) ? stored.filter((href) => byHref.has(href)) : null;
     };
 
-    // Opening or closing a tab shows the end of the strip, also when it navigates, so the note survives the load.
+    const saveOpen = () => tryStorage(() => sessionStorage.setItem(storageKey, JSON.stringify(open)));
+
+    // Closing a tab shows the end of the strip, also when it navigates, so the note survives the load.
     const alignEnd = () => {
         list.scrollLeft = list.scrollWidth;
     };
 
-    const markAlignEnd = () => {
-        try {
-            sessionStorage.setItem(alignKey, "end");
-        } catch {
-            // Without storage the next page scrolls to its own tab instead.
-        }
-    };
+    const markAlignEnd = () => tryStorage(() => sessionStorage.setItem(alignKey, "end"));
 
-    const takeAlignEnd = () => {
-        try {
+    const takeAlignEnd = () =>
+        tryStorage(() => {
             const marked = sessionStorage.getItem(alignKey) === "end";
             sessionStorage.removeItem(alignKey);
             return marked;
-        } catch {
-            return false;
-        }
-    };
+        });
 
-    let open = readOpen() ?? (wide ? pages.map((page) => page.href) : []);
+    const open = readOpen() ?? (wide ? pages.map((page) => page.href) : []);
 
     if (current && !open.includes(current)) {
         open.push(current);
@@ -171,11 +161,6 @@
                 const link = document.createElement("a");
                 link.href = page.href;
                 link.textContent = page.title;
-                link.addEventListener("click", () => {
-                    open.push(page.href);
-                    saveOpen();
-                    markAlignEnd();
-                });
                 item.append(link);
                 return item;
             }),
@@ -206,11 +191,7 @@
 
     addEventListener("resize", () => setMenu(false));
 
-    const clearDrop = () => {
-        for (const item of list.querySelectorAll("[data-drop]")) {
-            item.removeAttribute("data-drop");
-        }
-    };
+    const clearDrop = () => list.querySelector("[data-drop]")?.removeAttribute("data-drop");
 
     list.addEventListener("dragstart", (event) => {
         const item = event.target.closest("li");
@@ -283,7 +264,7 @@
     if (takeAlignEnd()) {
         alignEnd();
     } else {
-        list.querySelector('a[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        list.querySelector('li:has(> a[aria-current="page"])')?.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
 })();
 
