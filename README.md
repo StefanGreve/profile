@@ -4,8 +4,12 @@
 [![PowerPrompt](https://github.com/StefanGreve/profile/actions/workflows/powerprompt.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/powerprompt.yml)
 [![PowerTools](https://github.com/StefanGreve/profile/actions/workflows/powertools.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/powertools.yml)
 [![Documentation](https://github.com/StefanGreve/profile/actions/workflows/docs.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/docs.yml)
-![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/powertools?label=PSGallery%20Version)
+[![Dev Container](https://github.com/StefanGreve/profile/actions/workflows/devcontainer.yml/badge.svg)](https://github.com/StefanGreve/profile/actions/workflows/devcontainer.yml)
+[![PowerTools Version](https://img.shields.io/powershellgallery/v/powertools?label=PowerTools)](https://www.powershellgallery.com/packages/PowerTools)
+[![PowerPrompt Version](https://img.shields.io/nuget/v/PowerPrompt?label=PowerPrompt)](https://www.nuget.org/packages/PowerPrompt)
 ![PowerShell Version](https://img.shields.io/badge/PowerShell_Version-7.4-blue)
+![.NET Version](https://img.shields.io/badge/.NET_Version-10.0-512BD4)
+![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)
 ![GitHub License](https://img.shields.io/github/license/stefangreve/profile)
 
 The project contains the source code of my PowerShell profile, the `PowerTools`
