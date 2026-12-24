@@ -36,6 +36,7 @@
     <PackageTags>dotnet;dotnet-tool;powershell;prompt;git</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://stefangreve.github.io/profile/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/StefanGreve/profile</RepositoryUrl>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReleaseNotes>$(RepositoryUrl)/blob/master/src/PowerPrompt/CHANGELOG.md</PackageReleaseNotes>
