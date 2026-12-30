@@ -11,8 +11,8 @@ description: Build, test and release PowerTools and PowerPrompt, locally or in t
 ## Make targets
 
 The `Makefile` drives development and needs GNU make 3.81 or later. macOS and the dev container ship it, and on
-Windows `winget install GnuWin32.Make` installs it. `make` alone lists the commands. `build`, `test` and `install`
-take the component as a second word, `powerprompt` or `powertools`, and work on both without one:
+Windows `winget install GnuWin32.Make` installs it. `make` alone lists the commands. `build`, `test`, `install` and
+`uninstall` take the component as a second word, `powerprompt` or `powertools`, and work on both without one:
 
 ```powershell
 make setup                # restores tools and packages, installs the Git hooks, enables signing
@@ -34,11 +34,12 @@ When you edit the `ps1xml` files of the module, see
 
 `make install powertools` builds the module as version `9999.0.0` and copies it into the module folder of the current
 user. PowerShell loads the highest installed version, so the local build replaces the release from the PowerShell
-Gallery in every new session, until `make clean` removes it again.
+Gallery in every new session, until `make uninstall powertools` or `make clean` removes it again.
 
 `make install powerprompt` packs a `0.0.0-dev.<timestamp>` version into `artifacts/nupkg` and replaces the installed
-tool with it. To return to the latest release, run `dotnet tool update --global PowerPrompt` outside this repository,
-since its `nuget.config` resolves `PowerPrompt` packages from `artifacts/nupkg` only.
+tool with it. `make uninstall powerprompt` removes the global tool, whichever version is installed. To return to the
+latest release, run `dotnet tool update --global PowerPrompt` outside this repository, since its `nuget.config`
+resolves `PowerPrompt` packages from `artifacts/nupkg` only.
 
 ## Releases
 

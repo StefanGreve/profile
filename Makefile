@@ -67,6 +67,7 @@ help:
 	echo   build     builds PowerPrompt, or the PowerTools manifest as version=$(version)
 	echo   test      builds, then runs the tests, PowerPrompt filtered by categories=a,b
 	echo   install   installs the local build: PowerPrompt as a global tool, PowerTools as $(POWERTOOLS_DEV_VERSION)
+	echo   uninstall removes the global PowerPrompt tool and the local PowerTools install
 	echo   lint      verifies the C# formatting and fails on PSScriptAnalyzer warnings in PowerTools
 	echo   clean     removes the build output and the local PowerTools install
 
@@ -92,6 +93,8 @@ test: $(addprefix test-,$(SELECTED))
 
 install: $(addprefix install-,$(SELECTED))
 
+uninstall: $(addprefix uninstall-,$(SELECTED))
+
 build-powerprompt:
 	dotnet build $(SOLUTION) --configuration Release
 
@@ -116,19 +119,24 @@ install-powerprompt:
 install-powertools:
 	$(PWSH) scripts/build.ps1 -Version $(POWERTOOLS_DEV_VERSION) -Install
 
+uninstall-powerprompt:
+	dotnet tool uninstall --global PowerPrompt || exit 0
+
+uninstall-powertools:
+	$(PWSH) scripts/build.ps1 -Version $(POWERTOOLS_DEV_VERSION) -Uninstall
+
 lint:
 	dotnet format $(SOLUTION) --verify-no-changes
 	pwsh -NoProfile -Command Invoke-ScriptAnalyzer -Path src/PowerTools -Recurse -Severity Warning -EnableExit
 
-clean:
+clean: uninstall-powertools
 	dotnet clean $(SOLUTION)
 	dotnet clean $(SOLUTION) --configuration Release
-	$(PWSH) scripts/build.ps1 -Version $(POWERTOOLS_DEV_VERSION) -Uninstall
 
 $(COMPONENTS) all:
 	:
 
-.PHONY: help setup build test install lint clean $(COMPONENTS) all
-.PHONY: $(foreach Command,build test install,$(addprefix $(Command)-,$(COMPONENTS)))
+.PHONY: help setup build test install uninstall lint clean $(COMPONENTS) all
+.PHONY: $(foreach Command,build test install uninstall,$(addprefix $(Command)-,$(COMPONENTS)))
 
 $(V).SILENT:
