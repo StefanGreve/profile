@@ -25,5 +25,6 @@
   "[xml]": {
     "editor.defaultFormatter": "redhat.vscode-xml"
   },
-  "xml.format.maxLineWidth": 120
+  "xml.format.maxLineWidth": 120,
+  "makefile.configureOnOpen": false
 }
