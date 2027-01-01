@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 1.1.0 (Unreleased)
+
+### Added
+
+- `--battery` supports Linux. It reads the batteries from `/sys/class/power_supply`, shows several batteries as one
+  charge weighted by their capacity, and skips the batteries of peripherals such as a wireless mouse.
+
 ## Version 1.0.0 (15 Dec 2026)
 
 Initial release. PowerPrompt replaces the `prompt` function of `profile.ps1` with a native executable.
