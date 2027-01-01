@@ -2,9 +2,9 @@ FROM mcr.microsoft.com/devcontainers/base:2-noble
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# clang links the Native AOT binary, and make runs the Makefile.
+# clang links the Native AOT binary, make runs the Makefile, and neovim edits the copied profile.config.json.
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends clang make \
+    && apt-get install --yes --no-install-recommends clang make neovim \
     && rm -rf /var/lib/apt/lists/*
 
 # Copied alone, so that this layer rebuilds exactly when the SDK pin moves.
