@@ -5,6 +5,7 @@ on:
     branches: [ master ]
     paths:
       - docs/**
+      - profile.config.schema.json
       - .github/workflows/docs.yml
   workflow_dispatch:
 
@@ -44,6 +45,9 @@ jobs:
             --outbase=_docs \
             --outdir=_docs \
             $(find _docs -type f \( -name '*.css' -o -name '*.js' \))
+
+      - name: Publish the Configuration Schema
+        run: cp profile.config.schema.json _docs/schema.json
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v5

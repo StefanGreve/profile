@@ -1,6 +1,7 @@
 {
   "json.schemaDownload.trustedDomains": {
-    "https://alirezanet.github.io/Husky.Net/schema.json": true
+    "https://alirezanet.github.io/Husky.Net/schema.json": true,
+    "https://stefangreve.github.io/profile/schema.json": true
   },
   "files.associations": {
     "*.props": "xml",

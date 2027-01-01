@@ -1,5 +1,5 @@
 {
-    "$schema": "https://raw.githubusercontent.com/StefanGreve/profile/master/profile.config.schema.json",
+    "$schema": "https://stefangreve.github.io/profile/schema.json",
     "DefaultCulture": "en-US",
     "DefaultEncoding": "utf8",
     "DotSourceDirectory": "~/Documents/Scripts",

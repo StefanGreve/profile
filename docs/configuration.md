@@ -18,7 +18,7 @@ The default copy looks like this:
 
 ```json
 {
-    "$schema": "https://raw.githubusercontent.com/StefanGreve/profile/master/profile.config.schema.json",
+    "$schema": "https://stefangreve.github.io/profile/schema.json",
     "DefaultCulture": "en-US",
     "DefaultEncoding": "utf8",
     "DotSourceDirectory": "~/Documents/Scripts",
@@ -85,6 +85,6 @@ remote schemas only from trusted domains, so add this to your user or workspace 
 
 ```json
 "json.schemaDownload.trustedDomains": {
-    "https://raw.githubusercontent.com/": true
+    "https://stefangreve.github.io/profile/schema.json": true
 }
 ```
